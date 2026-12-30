@@ -1,0 +1,35 @@
+{
+  "name": "한국관광 방방곡곡 라이트",
+  "short_name": "방방곡곡 라이트",
+  "description": "한국관광 방방곡곡 라이트 — 2025~2026 한국관광 100선과 지역 대표 명소 291곳. 안 가본 곳은 노랑, 가본 곳은 파랑으로 채우는 나만의 대한민국 관광지 방문 지도.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./index.html",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF2",
+  "theme_color": "#3B8DF6",
+  "categories": ["travel", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

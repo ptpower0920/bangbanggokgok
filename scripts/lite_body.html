@@ -1,0 +1,301 @@
+<!-- ===== 전국 지도 (지도 탭) ===== -->
+<section id="view-map" class="view active" aria-label="전국 관광지 지도">
+  <div id="natPage" class="natpage">
+    <div class="natcols">
+      <div class="natleft">
+        <header class="nathead">
+          <div class="nat-title">
+            <div class="nat-title-row">
+              <img class="brandmark" src="icons/icon-192.png" alt="" width="31" height="31" aria-hidden="true">
+              <h1 class="liteh1"><span>한국관광 방방곡곡</span> <span class="lite-pill">라이트</span></h1>
+              <button id="infoOpen" class="infobtn" type="button" aria-label="한국관광 방방곡곡 라이트 앱 정보 · 데이터 출처 · 개인정보처리방침" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </div>
+            <p id="natSub">한국관광 100선 · 지역 대표 명소 291곳</p>
+          </div>
+          <div class="nattotal" aria-live="polite">
+            <span class="nt-k">가본 곳</span>
+            <span class="nt-v"><b id="natVis">0</b><i id="natTot">/291</i><em id="natPct">0.0%</em></span>
+            <div class="nt-bar" aria-hidden="true"><i id="natBar"></i></div>
+          </div>
+        </header>
+        <div class="chiprow litechiprow" id="natChips" role="group" aria-label="관광지 필터"></div>
+        <div class="natmapwrap">
+          <div class="natmapbox" id="natMapBox">
+            <canvas id="mapCanvas" aria-label="대한민국 광역단체 지도 — 지도나 아래 칸을 누르면 그 지역만 크게 봅니다"></canvas>
+            <div class="mapzoom" role="group" aria-label="지도 확대·축소">
+              <button id="zoomIn" type="button" aria-label="확대">+</button>
+              <button id="zoomOut" type="button" aria-label="축소">−</button>
+              <button id="zoomReset" class="reset" type="button" aria-label="전국 보기로 초기화">⌂</button>
+            </div>
+          </div>
+          <p class="legend">
+            <span><i class="lg lg-y"></i>노랑 = 안 가본 곳</span>
+            <span><i class="lg lg-b"></i>파랑 = 가본 곳</span>
+          </p>
+        </div>
+      </div>
+      <div class="natright">
+        <div class="searchwrap natsearch">
+          <input id="natSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="관광지·지역 이름으로 찾기 (예: 경복궁, 포항)" aria-label="관광지 이름 검색">
+          <button id="natSearchClear" class="clr" type="button" aria-label="검색어 지우기">✕</button>
+          <ul id="natSearchList" class="searchlist" hidden></ul>
+        </div>
+        <section class="gridsec" aria-label="관광지 목록">
+          <div class="gridhead">
+            <h2 id="spotListTitle">관광지 목록</h2>
+            <small id="spotListSub">눌러서 상세 정보 보기</small>
+          </div>
+          <div id="spotList" class="spotlist"></div>
+          <button id="spotListMore" class="more" type="button" hidden></button>
+        </section>
+        <section class="gridsec" aria-label="광역단체 선택">
+          <div class="gridhead">
+            <h2>시·도 17</h2>
+            <small>누르면 그 지역만 크게 봅니다</small>
+          </div>
+          <div id="sidoGrid" class="sidogrid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div id="natToast" class="nattoast" role="status" aria-live="polite" hidden></div>
+</section>
+
+<!-- ===== 시·도 단독 화면(드릴다운) ===== -->
+<section id="view-sido" class="sidolayer" aria-label="광역단체 관광지">
+  <header class="sdhead">
+    <div class="sdtitle">
+      <h2 id="sdName">서울특별시</h2>
+      <p class="sdcount"><b id="sdVis">0</b> / <span id="sdTot">30</span>곳 · <em id="sdPct">0.0%</em></p>
+      <div class="sdbar" aria-hidden="true"><i id="sdBar"></i></div>
+    </div>
+    <button id="sdClose" class="donebtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span>완료 · 전국 지도로</span>
+    </button>
+  </header>
+  <div class="sdbody" id="sdBody">
+    <div class="sdinner">
+      <div class="sdmapbox" id="sdMapBox">
+        <canvas id="sdCanvas" aria-label="선택한 광역단체 지도 — 노란 점을 누르면 상세 정보가 열리고, 가본 곳으로 표시할 수 있습니다"></canvas>
+        <div class="mapzoom" role="group" aria-label="지도 확대·축소">
+          <button id="sdZoomIn" type="button" aria-label="확대">+</button>
+          <button id="sdZoomOut" type="button" aria-label="축소">−</button>
+          <button id="sdZoomReset" class="reset" type="button" aria-label="이 지역 전체 보기">⌂</button>
+        </div>
+      </div>
+      <div class="sdctrl">
+        <div class="chiprow sdchiprow" id="sdFilterChips" role="group" aria-label="관광지 필터"></div>
+        <div class="searchwrap">
+          <input id="sdSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이 지역 관광지·시·군·구 찾기" aria-label="이 지역 관광지 검색">
+          <button id="sdSearchClear" class="clr" type="button" aria-label="검색어 지우기">✕</button>
+        </div>
+        <div class="sdselects">
+          <select id="sdGu" aria-label="시·군·구 선택"></select>
+          <select id="sdSort" aria-label="정렬">
+            <option value="default">100선 먼저</option>
+            <option value="name">이름순</option>
+            <option value="gu">시·군·구별</option>
+          </select>
+        </div>
+      </div>
+      <p class="sdcountline" id="sdCountLine"></p>
+      <div id="sdGrid" class="spotgrid"></div>
+      <button id="sdMore" class="more" type="button" hidden></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 정복 현황 ===== -->
+<section id="view-rank" class="view" aria-label="정복 현황">
+  <div class="page">
+    <header class="phead">
+      <h2>정복 현황 <small>한국관광 100선 · 지역 대표 명소</small></h2>
+    </header>
+    <div id="lbMe"></div>
+    <section class="block">
+      <h3>한국관광 100선 정복 <small>2025~2026 · 선정 단위 100곳</small></h3>
+      <div id="t100Summary"></div>
+      <div id="t100Units" class="unitlist"></div>
+      <button id="t100UnitsMore" class="more" type="button" hidden></button>
+    </section>
+    <section class="block">
+      <h3>내 방문율 순위 <small>이 기기 기록 · 시·도별</small></h3>
+      <div id="lbSidoRank" class="sbs"></div>
+    </section>
+    <section class="block">
+      <h3>배지 · 레벨 <small>내 기록 기준</small></h3>
+      <div id="lbBadges" class="badgegrid"></div>
+    </section>
+    <p class="credit">유저 간 순위는 서버를 연결하면 켜집니다. 지금은 이 기기의 기록만으로 <b>100선 정복·내 등급·배지·시·도별 방문율 순위</b>를 보여 주며, 다른 유저의 기록을 만들어 넣지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ===== 내 기록 ===== -->
+<section id="view-me" class="view" aria-label="내 기록">
+  <div class="page">
+    <header class="phead">
+      <h2>내 기록 <small>내가 찍은 방문 기록</small></h2>
+    </header>
+    <div id="meHero"></div>
+    <section class="block">
+      <h3>시·도별 정복률 <small>방문수 순 · 누르면 그 지역만 보기</small></h3>
+      <div id="meSido" class="sbs"></div>
+    </section>
+    <section class="block">
+      <h3>가본 곳 <small>지역·이름 순 · 눌러서 상세 정보 보기</small></h3>
+      <ol id="meVisited" class="cardlist"></ol>
+      <button id="meVisitedMore" class="more" type="button" hidden></button>
+    </section>
+    <section class="block">
+      <h3>아직 안 가본 추천 10 <small>100선 우선 · 전국 곳곳에서 · 눌러서 바로 가본 곳으로</small></h3>
+      <ol id="meRecs" class="cardlist"></ol>
+    </section>
+    <section class="block">
+      <h3>여행 통계 <small>가본 곳 기준</small></h3>
+      <div id="meStats" class="statgrid"></div>
+    </section>
+    <section class="infohome" aria-label="앱 정보">
+      <h3>한국관광 방방곡곡 라이트 <small>버전 1.0.0</small></h3>
+      <p>한국관광 100선과 지역 대표 명소 291곳만 골라 담은 간소화 버전이에요. 다녀온 곳 표시는 이 기기에만 저장되며, 전체 버전(12,820곳)의 기록과 따로 보관됩니다.</p>
+      <div class="inforow">
+        <button class="btn" type="button" data-info-open>앱 정보 · 데이터 출처</button>
+        <a class="btn ghost linkedbtn" href="../privacy.html">개인정보처리방침</a>
+        <a class="btn ghost linkedbtn" href="../">전체 버전 (12,820곳)</a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ===== 관광지 상세 정보 바텀시트 ===== -->
+<div id="spotOver" class="spotover" hidden>
+  <div class="spotback" data-spot-close></div>
+  <div class="spotdlg" role="dialog" aria-modal="true" aria-labelledby="spotTitle" tabindex="-1">
+    <div class="spothead">
+      <div class="spotbadges" id="spotBadges"></div>
+      <button class="spotclose" type="button" id="spotClose" aria-label="상세 정보 닫기">✕</button>
+    </div>
+    <div class="spotscroll" id="spotScroll">
+      <h2 id="spotTitle" class="spotname"></h2>
+      <div id="spotPhoto"></div>
+      <div id="spotOv"></div>
+      <div id="spotInfo"></div>
+      <p id="spotSrc" class="spotsrc"></p>
+    </div>
+    <div class="spotfoot" id="spotFoot"></div>
+  </div>
+</div>
+
+<!-- ===== 앱 정보 · 데이터 출처 · 개인정보처리방침 ===== -->
+<div id="infoOver" class="infoover" hidden>
+  <div class="infoback" data-info-close></div>
+  <div class="infodlg" role="dialog" aria-modal="true" aria-labelledby="infoTitle" tabindex="-1">
+    <div class="infohead">
+      <div class="ibrand">
+        <img src="icons/icon-192.png" width="44" height="44" alt="">
+        <div>
+          <h2 id="infoTitle">한국관광 방방곡곡 라이트</h2>
+          <small>버전 1.0.0 · 한국관광 100선 · 지역 대표 명소</small>
+        </div>
+      </div>
+      <button id="infoClose" class="infoclose" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <section class="infosec">
+      <h3>이 앱은</h3>
+      <p>기존 <b>한국관광 방방곡곡(12,820곳)</b>은 체크포인트가 너무 많아, <b>체크포인트를 줄인 간소화 버전</b>으로 따로 만들었습니다. <b>2025~2026 한국관광 100선</b>의 100개 선정 단위를 모두 담고(5대 고궁·한강공원처럼 여러 명소를 묶은 선정지는 구성 명소를 함께 포함), 17개 시·도의 <b>지역 대표 명소</b>를 더해 전국 <b>291곳</b>으로 골랐어요. 임시 박람회·축제·행사성 항목은 넣지 않았습니다.</p>
+      <p>관광지를 누르면 <b>대표 사진·소개(개요)·이용시간·휴무일·주차·문의전화·체험·공식 홈페이지</b> 등 상세 정보를 볼 수 있고, <b>가봤어요</b>로 방문 기록을 남기면 전국 지도와 시·도별 정복률이 채워집니다. 기존 전체 버전과 파일·기록을 공유하지 않습니다.</p>
+    </section>
+
+    <section class="infosec">
+      <h3>데이터 출처</h3>
+      <div class="src">
+        <div class="pillrow"><span class="pill">관광지 정보 · 사진</span><span class="pill">이용허락범위 제한 없음</span></div>
+        <p><b>한국관광공사 TourAPI — 국문 관광정보 서비스_GW(KorService2)</b> · 공공데이터포털 <b>data.go.kr/data/15101578/openapi.do</b> · detailCommon2(개요·홈페이지·전화·주소·사진) · detailIntro2(이용시간·휴무·주차·문의·체험·요금) · searchKeyword2(누락 명소 보강) · 수집 2026-12-30.</p>
+        <p>공공데이터포털에서 <b>이용허락범위 제한 없음</b>(상업적 이용·변경·재배포 가능)으로 개방된 OpenAPI 데이터입니다. 정보가 비어 있는 항목은 화면에서 숨기고, 실제 값이 있는 항목만 보여 줍니다.</p>
+        <p><b>사진 저작권 표시</b> — TourAPI가 제공하는 사진에는 <b>cpyrhtDivCd</b>가 붙습니다. <b>Type1 = 공공누리 제1유형(출처표시)</b>, <b>Type3 = 공공누리 제3유형(출처표시 · 변경금지)</b>이며, 상세 화면에 출처(한국관광공사 TourAPI)와 유형을 표시하고 사진 원본 비율을 자르거나 변형하지 않고 그대로 보여 줍니다.</p>
+      </div>
+      <div class="src">
+        <div class="pillrow"><span class="pill">한국관광 100선</span><span class="pill">기준 연도 2025~2026</span></div>
+        <p><b>「2025~2026 한국관광 100선」</b> — 문화체육관광부·한국관광공사가 <b>2025-01-20</b> 발표한 7회 선정 명단(선정 단위 100곳)을 기준으로 삼았습니다. 2027~2028 회차는 2026년 하반기 선정평가가 진행 중이어서 아직 발표되지 않았으며, 새 명단이 나오면 갱신합니다.</p>
+        <p>100개 선정 단위를 TourAPI 관광지와 이름·지역으로 대조해 매칭했고, TourAPI 관광지 목록(areaBasedList2)에 없던 명소는 searchKeyword2로 찾아 보강했습니다. 일부 항목(예: 제주올레길)은 TourAPI에 등록된 이름·좌표를 그대로 따랐습니다.</p>
+      </div>
+      <div class="src">
+        <div class="pillrow"><span class="pill">대한민국 지도 경계</span></div>
+        <p>통계청(KOSTAT) 시·도 경계를 바탕으로 공개된 GitHub <b>southkorea/southkorea-maps</b>의 시도 경계 데이터를 단순화해 사용했습니다. KOSTAT 경계는 통계지리정보서비스(SGIS) 안내에 따라 출처를 표시해 이용합니다.</p>
+      </div>
+      <div class="src">
+        <div class="pillrow"><span class="pill">좌표 · 외부 지도</span></div>
+        <p>지도의 모든 관광지 점은 TourAPI가 제공한 실제 위도·경도 좌표입니다. 'Google 지도에서 열기' 버튼은 그 좌표로 Google 지도 검색을 여는 외부 링크이며 Google의 이용약관이 적용됩니다.</p>
+      </div>
+      <p class="note">이 앱은 한국관광공사·문화체육관광부·Google과 관련이 없는 개인 제작 앱이며, 어느 기관의 후원이나 보증을 받지 않습니다. 관광지 정보(운영시간·휴무·요금)는 변경될 수 있으니 방문 전 공식 안내를 확인하세요.</p>
+    </section>
+
+    <section class="infosec">
+      <h3>개인정보와 기록</h3>
+      <p>회원가입·로그인·서버가 없습니다. <b>가본 곳 표시는 이 기기의 저장 공간(localStorage) 'v_lite_*' 키에만</b> 저장되며 외부로 수집·전송하지 않습니다. 닉네임도 이 기기의 'kt_lite_nick'에만 저장됩니다. 기존 전체 버전의 기록('v_*', 'kt_nick')과는 완전히 분리되어 서로 섞이지 않습니다. 관광지 상세 화면을 열 때 사진은 한국관광공사 이미지 서버에서 불러옵니다. 위치·카메라·연락처 권한을 사용하지 않습니다.</p>
+      <a class="infolinkbtn" href="../privacy.html">개인정보처리방침 전문 보기 <span>›</span></a>
+      <a class="infolinkbtn" href="../">기존 전체 버전(12,820곳) 보기 <span>›</span></a>
+    </section>
+    <p class="infofoot">© 2026 한국관광 방방곡곡 라이트 · 개발 김경문 · 문의: <a href="mailto:ptpower1@naver.com">ptpower1@naver.com</a></p>
+  </div>
+</div>
+
+<nav id="tabbar" aria-label="화면 전환">
+  <div class="tabinner">
+    <button type="button" data-tab="map" class="on" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span>지도</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+    <button type="button" data-tab="rank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+      <span>정복 현황</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+    <button type="button" data-tab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/></svg>
+      <span>내 기록</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+  </div>
+</nav>
+
+<script src="spots-lite.js"></script>
+<script src="korea-map.js"></script>
+<script src="app.js"></script>
+<script>
+/* ===== 방방곡곡 라이트: 앱 정보 모달 · 외부 링크 ===== */
+(function () {
+  'use strict';
+  var over = document.getElementById('infoOver');
+  var dlg = over ? over.querySelector('.infodlg') : null;
+  var openBtn = document.getElementById('infoOpen');
+  var closeBtn = document.getElementById('infoClose');
+  var lastFocus = null;
+  function openInfo() {
+    if (!over) return;
+    lastFocus = document.activeElement;
+    over.hidden = false;
+    over.classList.add('open');
+    if (dlg) { dlg.scrollTop = 0; try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); } }
+  }
+  function closeInfo() {
+    if (!over || over.hidden) return;
+    over.classList.remove('open');
+    over.hidden = true;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if (openBtn) openBtn.addEventListener('click', openInfo);
+  if (closeBtn) closeBtn.addEventListener('click', closeInfo);
+  var homeBtn = document.querySelector('[data-info-open]');
+  if (homeBtn) homeBtn.addEventListener('click', openInfo);
+  if (over) over.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-info-close]')) closeInfo();
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && over && !over.hidden) closeInfo();
+  });
+})();
+</script>
+</body>
+</html>

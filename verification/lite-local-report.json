@@ -1,0 +1,420 @@
+{
+ "base": "http://127.0.0.1:35303/lite/",
+ "checks": [
+  {
+   "name": "라이브 /lite/ HTTP 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "제목 == 한국관광 방방곡곡 라이트",
+   "ok": true,
+   "detail": "한국관광 방방곡곡 라이트"
+  },
+  {
+   "name": "헤더 h1 == 한국관광 방방곡곡 라이트",
+   "ok": true,
+   "detail": "한국관광 방방곡곡 라이트"
+  },
+  {
+   "name": "Jua 글꼴 로드됨",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "모바일 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "부제에 100선·지역 대표 명소·291곳",
+   "ok": true,
+   "detail": "한국관광 100선 · 지역 대표 명소 291곳"
+  },
+  {
+   "name": "manifest 이름·start_url·scope",
+   "ok": true,
+   "detail": "한국관광 방방곡곡 라이트"
+  },
+  {
+   "name": "리소스 index.html 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 manifest.json 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 spots-lite.js 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 app.js 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 korea-map.js 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 lite.css 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 icons/icon-192.png 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 icons/icon-512.png 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 icons/icon-maskable-512.png 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 icons/apple-touch-icon.png 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "리소스 fonts/Jua-Regular.woff2 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "데이터 291곳 · 100선 146 · 지역 145",
+   "ok": true,
+   "detail": "{'spots_count': 291, 'tour100_spots': 146, 'region_spots': 145}"
+  },
+  {
+   "name": "기준 연도 2025~2026 한국관광 100선",
+   "ok": true,
+   "detail": "{'name': '2025~2026 한국관광 100선', 'announced': '2025-01-20', 'publisher': '문화체육관광부·한국관광공사', 'units': 100, 'units_matched': 100, 'spots': 146}"
+  },
+  {
+   "name": "상단 필터 칩 5개",
+   "ok": true,
+   "detail": "['전체 291', '🏆 한국관광 100선 146', '🌿 지역 대표 명소 145', '미방문 291', '방문 완료 0']"
+  },
+  {
+   "name": "칩 개수 (전체 291 · 100선 146 · 지역 145 · 미방문 291 · 방문 0)",
+   "ok": true,
+   "detail": "['전체 291', '🏆 한국관광 100선 146', '🌿 지역 대표 명소 145', '미방문 291', '방문 완료 0']"
+  },
+  {
+   "name": "전국 관광지 목록 첫 화면 12곳",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "시·도 칸 17개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "필터 100선 → 목록 제목 '한국관광 100선'",
+   "ok": true,
+   "detail": "한국관광 100선"
+  },
+  {
+   "name": "필터 100선 → 146곳",
+   "ok": true,
+   "detail": "146곳 · 눌러서 상세 정보 보기"
+  },
+  {
+   "name": "필터 100선 → 서울 칸 0/21",
+   "ok": true,
+   "detail": "0/21"
+  },
+  {
+   "name": "필터 100선 → 첫 카드가 경복궁",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "필터 지역 대표 → 145곳",
+   "ok": true,
+   "detail": "145곳 · 눌러서 상세 정보 보기"
+  },
+  {
+   "name": "필터 지역 대표 → 서울 칸 0/9",
+   "ok": true,
+   "detail": "0/9"
+  },
+  {
+   "name": "필터 지역 대표 → 첫 카드에 '지역 대표' 배지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "필터 미방문 → 291곳",
+   "ok": true,
+   "detail": "291곳 · 눌러서 상세 정보 보기"
+  },
+  {
+   "name": "필터 전체 복귀 → 291곳",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "검색 '경복궁' 결과 표시",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "검색 결과 클릭 → 상세 모달 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "상세 제목 경복궁",
+   "ok": true,
+   "detail": "경복궁"
+  },
+  {
+   "name": "상세 배지: 🏆 한국관광 100선 · 5대 고궁 · 서울특별시 종로구",
+   "ok": true,
+   "detail": "🏆 한국관광 100선 5대 고궁 서울특별시 종로구"
+  },
+  {
+   "name": "대표 사진 로드됨",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "소개(개요) 단락 3개 이상",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "name": "이용 정보: 주소·이용시간·휴무일·주차·문의전화",
+   "ok": true,
+   "detail": "['주소', '이용시간', '휴무일', '주차', '문의전화', '공식 홈페이지']"
+  },
+  {
+   "name": "이용 정보 값(주소·이용시간·휴무·주차·전화 실제 값)",
+   "ok": true,
+   "detail": "이용 정보 | 📍 | 주소 | 서울특별시 종로구 사직로 161 (세종로) | 복사 | 🕒 | 이용시간 | [1월~2월/11월~12월]09:00~17:00 (입장마감 16:00)[3월~5월/9월~10월]09:00~18:00 (입장마감 17:00)[6월~8월] 09:00~18:30 (입장마감 17:30) | 📅 | 휴무일"
+  },
+  {
+   "name": "문의전화 tel: 링크",
+   "ok": true,
+   "detail": "tel:0237003900"
+  },
+  {
+   "name": "주소 복사 버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "하단 고정 버튼: 가봤어요 ✓ · 지도에서 보기",
+   "ok": true,
+   "detail": "가봤어요 ✓ 📍 지도에서 보기"
+  },
+  {
+   "name": "상세 모달 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "가봤어요 → localStorage v_lite_126508=1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "풀버전 키(v_<번호>·kt_nick)와 섞이지 않음",
+   "ok": true,
+   "detail": "['v_lite_126508']"
+  },
+  {
+   "name": "버튼이 '방문 취소'로 바뀜",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "상세 닫기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "헤더 가본 곳 1/291",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "새로고침 후 방문 유지 (v_lite_126508=1, 헤더 1)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "새로고침 후 풀버전 키 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "방문 체크 후 서울 칸 1/30",
+   "ok": true,
+   "detail": "1/30"
+  },
+  {
+   "name": "방문 체크 후 칩: 미방문 290 · 방문 완료 1",
+   "ok": true,
+   "detail": "['전체 291', '🏆 한국관광 100선 146', '🌿 지역 대표 명소 145', '미방문 290', '방문 완료 1']"
+  },
+  {
+   "name": "서울 드릴다운 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "드릴다운 서울 30곳 중 1곳",
+   "ok": true,
+   "detail": "1/30"
+  },
+  {
+   "name": "드릴다운 카드 30곳 표시",
+   "ok": true,
+   "detail": "30"
+  },
+  {
+   "name": "드릴다운 첫 카드 경복궁(가본 곳)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "카드 체크 버튼 → 두 번째 관광지 v_lite 저장",
+   "ok": true,
+   "detail": "['v_lite_127642', 'v_lite_126508']"
+  },
+  {
+   "name": "시·도 목록 카드 클릭 → 상세 모달",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "'지도에서 보기' → 상세 닫고 시·도 지도 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "드릴다운 닫기 → 전국 지도 복귀 + 토스트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정복 현황 탭 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "100선 정복 요약(2025~2026 · 146곳)",
+   "ok": true,
+   "detail": "1 / 146곳 2025~2026 한국관광 100선 선정 단위 100곳 가운데 0곳을 모두 둘러봤어요. 5대 고궁·한강공원처럼 여러 명소를 묶은 선정지는 구성 명소를 모두 가보면 그 단위를 정복한 것으로 셉니다."
+  },
+  {
+   "name": "100선 선정 단위 목록 12개 + 더 보기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "시·도별 방문율 순위 17행",
+   "ok": true,
+   "detail": "17"
+  },
+  {
+   "name": "배지 9개",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "내 기록 탭 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "내 기록: 시·도 17행 · 추천 10 · 통계 6",
+   "ok": true,
+   "detail": "(17, 10, 6)"
+  },
+  {
+   "name": "내 기록: 전체 버전 링크 ../ · 개인정보 ../privacy.html",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정보 모달 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정보 모달: 2025~2026 한국관광 100선 · 2025-01-20 표기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정보 모달: 개발자 김경문 · ptpower1@naver.com",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정보 모달: 전체 버전 ../ · 개인정보 ../privacy.html 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정보 모달: TourAPI 출처 · 이용허락범위 제한 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "콘솔 에러 0건",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "실패 요청 0건",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "데스크톱 HTTP 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "데스크톱 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "데스크톱 지도·목록·시·도 칸 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "데스크톱 상세 모달 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "기존 풀버전 HTTP 200 유지",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "기존 풀버전 제목 == 한국관광 방방곡곡",
+   "ok": true,
+   "detail": "한국관광 방방곡곡"
+  }
+ ]
+}

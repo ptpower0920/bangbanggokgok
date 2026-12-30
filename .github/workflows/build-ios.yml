@@ -1,0 +1,306 @@
+# 방방곡곡 — iOS 클라우드 빌드 (GitHub Actions · macOS 러너)
+#
+# 맥북이 없어도 GitHub 의 macOS 컴퓨터에서 iPhone 앱을 빌드합니다.
+#   · GitHub 저장소 → [Actions] 탭 → 왼쪽에서 "iOS 빌드 (클라우드)" → [Run workflow]
+#   · Secrets 가 하나도 없을 때  → 서명 없는 '시뮬레이터 검증 빌드'만 하고 zip 아티팩트로 남깁니다. (설정 없이 바로 실행 가능)
+#   · Secrets 7개가 모두 있을 때 → 배포 인증서·프로파일로 서명한 IPA 를 만들고 App Store Connect 로 업로드합니다.
+#   → Secrets 등록 방법과 순서는 같은 폴더의 CLOUD_BUILD_GUIDE.md 를 보세요.
+
+name: iOS 빌드 (클라우드)
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_app_store:
+        description: "Secrets가 등록된 경우 빌드 후 App Store Connect에 자동 업로드"
+        type: boolean
+        default: true
+  # 태그(v1.0.0 등)를 푸시할 때마다 자동으로 빌드·업로드하려면 아래 주석을 지우세요.
+  # push:
+  #   tags:
+  #     - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: iOS 빌드 (Xcode 27 · macOS)
+    # Capacitor 9 는 Xcode 27.0 이상이 필요합니다.
+    # 2026-12 기준 GitHub 의 macos-latest(macos-26)는 Xcode 26.6 이 기본이라,
+    # Xcode 27 이 설치된 러너 라벨 xcode-27 (macOS 27, Xcode 27.1 기본)을 사용합니다.
+    # 참고: https://github.com/actions/runner-images (macOS images 표)
+    runs-on: xcode-27
+    timeout-minutes: 90
+
+    env:
+      NODE_VERSION: "24"
+      MARKETING_VERSION: "1.0.0"
+      # 서명에 필요한 GitHub Secrets 7개가 모두 등록되어 있는지 여부
+      HAS_IOS_SIGNING: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID != '' && secrets.APP_STORE_CONNECT_ISSUER_ID != '' && secrets.APP_STORE_CONNECT_PRIVATE_KEY != '' && secrets.IOS_CERTIFICATE_P12_BASE64 != '' && secrets.IOS_CERTIFICATE_PASSWORD != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' && secrets.APPLE_TEAM_ID != '' }}
+      # Secrets
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # (선택) App Store Connect > 앱 정보의 숫자 'Apple ID'. 있으면 altool 의 최신 --upload-package 명령을 씁니다.
+      APP_STORE_APPLE_ID: ${{ secrets.APP_STORE_APPLE_ID }}
+
+    steps:
+      - name: 소스 내려받기
+        uses: actions/checkout@v7
+
+      - name: Node.js 24 LTS 설치
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Xcode 27 확인 (기본 Xcode가 27이 아니면 27로 선택)
+        run: |
+          set -euo pipefail
+          if ! xcodebuild -version | head -n 1 | grep -q 'Xcode 27'; then
+            XCODE_APP="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)"
+            if [ -z "$XCODE_APP" ]; then
+              echo "::error::Xcode 27을 찾지 못했습니다. Capacitor 9는 Xcode 27 이상이 필요합니다."
+              exit 1
+            fi
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+          node -v
+          npm -v
+          sw_vers
+
+      - name: npm 패키지 설치
+        run: npm install
+
+      - name: iOS 플랫폼 폴더 준비 (없을 때만 생성) + 아이콘·스플래시 반영
+        run: |
+          set -euo pipefail
+          APP_ID="$(node -p "require('./capacitor.config.json').appId")"
+          echo "BUNDLE_ID=$APP_ID" >> "$GITHUB_ENV"
+          echo "앱 ID(번들 ID): $APP_ID"
+          if [ ! -d ios ]; then
+            npx cap add ios
+            npm run assets
+          fi
+          npx cap sync ios
+
+      # ───────────────────────────────────────────────────────────────
+      # 모드 1) Secrets 없음 → 서명 없는 시뮬레이터 검증 빌드
+      #   · 실제 iPhone 에 설치하는 파일은 아니고, "앱이 오류 없이 빌드되는지"를 확인하는 용도입니다.
+      # ───────────────────────────────────────────────────────────────
+      - name: 시뮬레이터 검증 빌드 (서명 없음)
+        if: env.HAS_IOS_SIGNING != 'true'
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+          ditto -c -k --keepParent \
+            "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/App.app" \
+            "$RUNNER_TEMP/bangbanggokgok-ios-simulator.zip"
+          ls -lh "$RUNNER_TEMP/bangbanggokgok-ios-simulator.zip"
+
+      - name: 검증 빌드 결과 올리기 (Artifact)
+        if: env.HAS_IOS_SIGNING != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-verify
+          path: ${{ runner.temp }}/bangbanggokgok-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      # ───────────────────────────────────────────────────────────────
+      # 모드 2) Secrets 있음 → 서명(IPA) → App Store Connect 업로드
+      # ───────────────────────────────────────────────────────────────
+      - name: App Store Connect API 키(.p8) 파일 준비
+        if: env.HAS_IOS_SIGNING == 'true'
+        run: |
+          set -euo pipefail
+          P8_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$P8_DIR"
+          P8_PATH="$P8_DIR/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
+          # Secret 에는 .p8 파일 내용을 그대로(-----BEGIN PRIVATE KEY----- …) 붙여 넣습니다.
+          # base64 로 넣은 경우에도 알아서 풀어 줍니다.
+          if [[ "$APP_STORE_CONNECT_PRIVATE_KEY" == *"BEGIN PRIVATE KEY"* ]]; then
+            printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$P8_PATH"
+          else
+            printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" | base64 --decode > "$P8_PATH"
+          fi
+          chmod 600 "$P8_PATH"
+          echo "API 키 파일 준비 완료: $P8_PATH"
+
+      - name: 배포 인증서(.p12)·프로비저닝 프로파일 설치
+        if: env.HAS_IOS_SIGNING == 'true'
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+          echo "$IOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+
+          # 임시 키체인을 만들고 배포 인증서(Apple Distribution)를 가져옵니다.
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$IOS_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+
+          # 프로비저닝 프로파일에서 UUID·이름·앱 ID를 읽어 설치합니다.
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_APPID="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          echo "프로비저닝 프로파일: $PROFILE_NAME / UUID $PROFILE_UUID / $PROFILE_APPID"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          {
+            echo "PROFILE_UUID=$PROFILE_UUID"
+            echo "PROFILE_NAME=$PROFILE_NAME"
+            echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+
+          if [ "${PROFILE_APPID#*.}" != "$BUNDLE_ID" ]; then
+            echo "::error::프로비저닝 프로파일의 앱 ID(${PROFILE_APPID#*.})가 capacitor.config.json 의 appId($BUNDLE_ID)와 다릅니다."
+            exit 1
+          fi
+
+      - name: 배포용 아카이브 만들기 (수동 서명)
+        if: env.HAS_IOS_SIGNING == 'true'
+        run: |
+          set -euo pipefail
+          echo "빌드 번호 $BUILD_NUMBER / 버전 $MARKETING_VERSION"
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+
+      - name: IPA 내보내기
+        if: env.HAS_IOS_SIGNING == 'true'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>export</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>stripSwiftSymbols</key>
+            <true/>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key>
+              <string>${PROFILE_UUID}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+          IPA_PATH="$(ls "$RUNNER_TEMP"/export/*.ipa | head -n 1)"
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+          ls -lh "$IPA_PATH"
+
+      - name: 서명된 IPA 올리기 (Artifact)
+        if: env.HAS_IOS_SIGNING == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-signed-ipa
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: App Store Connect 로 업로드 (xcrun altool)
+        if: env.HAS_IOS_SIGNING == 'true' && inputs.upload_to_app_store != false
+        run: |
+          set -euo pipefail
+          echo "업로드 시작: $IPA_PATH (bundle $BUNDLE_ID, 버전 $MARKETING_VERSION, 빌드 $BUILD_NUMBER)"
+
+          # Xcode 27 의 새 altool 은 --api-key / --api-issuer, 이전 altool 은 --apiKey / --apiIssuer 를 씁니다.
+          ALTOOL_HELP="$(xcrun altool --help 2>&1 || true)"
+          if grep -q -- '--api-key' <<<"$ALTOOL_HELP"; then
+            AUTH_FLAGS=(--api-key "$APP_STORE_CONNECT_API_KEY_ID" --api-issuer "$APP_STORE_CONNECT_ISSUER_ID")
+          else
+            AUTH_FLAGS=(--apiKey "$APP_STORE_CONNECT_API_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID")
+          fi
+
+          if grep -q -- '--upload-package' <<<"$ALTOOL_HELP" && [ -n "${APP_STORE_APPLE_ID:-}" ]; then
+            # 현재 Apple 권장 명령. --apple-id 는 App Store Connect > 앱 정보의 숫자 'Apple ID' 입니다.
+            xcrun altool --upload-package "$IPA_PATH" \
+              --platform ios \
+              --apple-id "$APP_STORE_APPLE_ID" \
+              --bundle-id "$BUNDLE_ID" \
+              --bundle-short-version-string "$MARKETING_VERSION" \
+              --bundle-version "$BUILD_NUMBER" \
+              "${AUTH_FLAGS[@]}" \
+              --output-format json --show-progress
+          else
+            # 숫자 Apple ID(Secret APP_STORE_APPLE_ID)를 등록하지 않은 경우에 쓰는 구형 형식
+            xcrun altool --upload-app -f "$IPA_PATH" -t ios \
+              "${AUTH_FLAGS[@]}" \
+              --output-format json --show-progress
+          fi
+
+          echo "업로드 요청 완료. App Store Connect > TestFlight 에서 처리 상태(몇 분~한 시간)를 확인하세요."
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          {
+            if [ "${HAS_IOS_SIGNING:-false}" = "true" ]; then
+              echo "### iOS 서명 빌드 완료"
+              echo "- 서명된 IPA: 이 실행 화면 아래 **Artifacts → ios-signed-ipa**"
+              echo "- 업로드 결과: 위 'App Store Connect 로 업로드' 단계 로그, 그리고 App Store Connect → TestFlight"
+            else
+              echo "### iOS 검증 빌드 완료 (서명 없음)"
+              echo "- 시뮬레이터용 zip: 이 실행 화면 아래 **Artifacts → ios-simulator-verify**"
+              echo "- 실제 iPhone 설치·App Store 업로드에는 Secrets 등록이 먼저 필요합니다 → CLOUD_BUILD_GUIDE.md 3단계"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 비밀값 정리 (항상 실행)
+        if: always()
+        run: |
+          rm -f "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/ExportOptions.plist"

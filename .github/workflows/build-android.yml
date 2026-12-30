@@ -1,0 +1,154 @@
+# 방방곡곡 — Android 클라우드 빌드 (GitHub Actions · Ubuntu 러너)
+#
+#   · GitHub 저장소 → [Actions] 탭 → 왼쪽에서 "Android 빌드 (클라우드)" → [Run workflow]
+#   · Secrets 가 없어도 → 디버그 APK(android-debug-apk)를 만들어 Artifacts 로 내려받을 수 있습니다. (폰에 바로 설치 테스트)
+#   · Secrets 4개가 있으면 → Google Play Console 에 올리는 서명된 AAB(android-release-aab)도 함께 만듭니다.
+#   → 자세한 사용법은 같은 폴더의 CLOUD_BUILD_GUIDE.md 를 보세요.
+
+name: Android 빌드 (클라우드)
+
+on:
+  workflow_dispatch: {}
+  # 태그(v1.0.0 등)를 푸시할 때마다 자동으로 빌드하려면 아래 주석을 지우세요.
+  # push:
+  #   tags:
+  #     - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android 빌드 (Java 21 · Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      NODE_VERSION: "24"
+      JAVA_VERSION: "21"
+      VERSION_NAME: "1.0.0"
+      # 서명에 필요한 GitHub Secrets 4개가 모두 등록되어 있는지 여부
+      HAS_ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+      # 서명 파일 경로와 비밀번호 (build.gradle 이 환경 변수에서 읽음)
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/build/upload-keystore.jks
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: 소스 내려받기
+        uses: actions/checkout@v7
+
+      - name: Node.js 24 LTS 설치
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Java 21 설치 (Capacitor 9 · Gradle 9 는 Java 21 필요)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Gradle 캐시 설정
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: 버전·Android SDK 확인
+        run: |
+          set -euo pipefail
+          node -v
+          java -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          # Capacitor 9 는 compileSdk 37 (Android 17)을 씁니다. ubuntu-latest 이미지에 들어 있는지 확인
+          ls "$ANDROID_HOME/platforms" | sort | tail -n 5
+
+      - name: npm 패키지 설치
+        run: npm install
+
+      - name: Android 플랫폼 폴더 준비 (없을 때만 생성) + 아이콘·스플래시 반영
+        run: |
+          set -euo pipefail
+          if [ ! -d android ]; then
+            npx cap add android
+            npm run assets
+          fi
+          npx cap sync android
+
+      # ───────────────────────────────────────────────────────────────
+      # 1) 디버그 APK — Secrets 없이도 항상 빌드 (안드로이드 폰에 바로 설치해 보기)
+      # ───────────────────────────────────────────────────────────────
+      - name: 디버그 APK 빌드
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: 디버그 APK 올리기 (Artifact)
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # ───────────────────────────────────────────────────────────────
+      # 2) 서명된 AAB — Secrets 4개가 있을 때만 (Google Play Console 업로드용)
+      # ───────────────────────────────────────────────────────────────
+      - name: 릴리스 keystore 파일 풀기
+        if: env.HAS_ANDROID_KEYSTORE == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          chmod 600 "$ANDROID_KEYSTORE_PATH"
+          ls -lh "$ANDROID_KEYSTORE_PATH"
+
+      - name: build.gradle 에 릴리스 서명 설정 넣기
+        if: env.HAS_ANDROID_KEYSTORE == 'true'
+        run: python3 scripts/ci_android_signing.py
+
+      - name: 서명된 AAB 빌드 (Google Play 업로드용)
+        if: env.HAS_ANDROID_KEYSTORE == 'true'
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ env.VERSION_NAME }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew bundleRelease --stacktrace
+
+      - name: 서명된 AAB 올리기 (Artifact)
+        if: env.HAS_ANDROID_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          {
+            if [ "${HAS_ANDROID_KEYSTORE:-false}" = "true" ]; then
+              echo "### Android 빌드 완료 (디버그 APK + 서명 AAB)"
+              echo "- **Artifacts → android-debug-apk** : 폰에 바로 설치해 보는 디버그 APK"
+              echo "- **Artifacts → android-release-aab** : Google Play Console 에 올리는 서명된 AAB"
+            else
+              echo "### Android 디버그 APK 빌드 완료 (서명 Secrets 없음)"
+              echo "- **Artifacts → android-debug-apk** : 내려받아 안드로이드 폰에 설치해 보세요."
+              echo "- Google Play 업로드용 서명 AAB 는 CLOUD_BUILD_GUIDE.md 3단계(Secrets 4개 등록) 후 다시 실행하면 만들어집니다."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 서명 파일·키 정리 (항상 실행)
+        if: always()
+        run: rm -f "$ANDROID_KEYSTORE_PATH"

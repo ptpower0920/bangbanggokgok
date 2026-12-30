@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 · 방방곡곡</title>
+<meta name="theme-color" content="#0E57BE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1322" media="(prefers-color-scheme: dark)">
+<style>
+/*
+  방방곡곡 개인정보처리방침 (앱스토어·플레이스토어 심사 제출용)
+  앱은 서버·회원가입·광고·분석 도구가 없으며, '가본 곳' 표시는 기기 내부 localStorage에만 저장됩니다.
+  공개 HTTPS 주소: https://ptpower0920.github.io/bangbanggokgok/privacy.html
+  (App Store Connect / Google Play Console 의 '개인정보처리방침 URL' 에 입력)
+*/
+:root {
+  --bg: #EEF2F7; --card: #FFFFFF; --ink: #0F172A; --ink-2: #334155; --muted: #52627A;
+  --line: #D7E0EC; --soft: #F5F8FC; --blue: #0E57BE; --blue-text: #1D4ED8; --blue-soft: #DBEAFE;
+  --sea1: #1B78EA; --sea2: #0E57BE; --sea3: #07327C;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1322; --card: #121C2F; --ink: #EAF1FB; --ink-2: #C9D5E5; --muted: #9FB0C7;
+    --line: #2C3D57; --soft: #1A2740; --blue: #3B82F6; --blue-text: #93C5FD; --blue-soft: #1E3A5F;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px; line-height: 1.65; color: var(--ink); background: var(--bg);
+  -webkit-text-size-adjust: 100%; word-break: keep-all;
+}
+button, a { font: inherit; }
+a { color: var(--blue-text); }
+.top {
+  background: linear-gradient(155deg, var(--sea1) 0%, var(--sea2) 46%, var(--sea3) 100%);
+  color: #FFFFFF; padding: calc(28px + env(safe-area-inset-top)) 20px 26px;
+}
+.top .in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+.top img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 6px 18px rgba(3, 18, 52, .35); flex: none; }
+.top h1 { font-size: 26px; line-height: 1.2; margin: 0; letter-spacing: -.01em; font-weight: 800; }
+.top p { margin: 3px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .86); font-weight: 600; }
+main { max-width: 760px; margin: 0 auto; padding: 16px 14px calc(30px + env(safe-area-inset-bottom)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, .06); }
+.lead { font-size: 14px; color: var(--ink-2); }
+.meta { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-text); font-size: 12.5px; font-weight: 700; }
+section { margin-top: 22px; }
+section h2 { font-size: 17.5px; line-height: 1.3; margin: 0 0 7px; letter-spacing: -.01em; font-weight: 800; }
+section h2 .n { display: inline-block; min-width: 26px; color: var(--blue-text); font-weight: 800; }
+section p { margin: 0; font-size: 14px; color: var(--ink-2); }
+section p + p { margin-top: 6px; }
+section ul { margin: 6px 0 0; padding-left: 19px; font-size: 14px; color: var(--ink-2); }
+section li + li { margin-top: 4px; }
+b { color: var(--ink); }
+.box { margin-top: 8px; padding: 12px 13px; border-radius: 13px; background: var(--soft); border: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 700; font-size: 12px; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.contact { margin-top: 8px; padding: 13px 14px; border-radius: 14px; background: var(--blue-soft); color: var(--ink); font-size: 14px; }
+.contact div { display: flex; gap: 8px; flex-wrap: wrap; }
+.contact span { color: var(--muted); min-width: 70px; font-weight: 700; font-size: 13px; }
+.backbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px;
+  width: 100%; min-height: 52px; border-radius: 14px; background: var(--blue); color: #FFFFFF;
+  font-size: 15px; font-weight: 800; text-decoration: none; box-shadow: 0 4px 14px rgba(37, 99, 235, .28);
+}
+.backbtn:active { filter: brightness(.95); }
+.foot { margin: 14px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.ph { display: inline-block; padding: 0 4px; border-radius: 5px; background: rgba(250, 204, 21, .35); color: var(--ink); font-weight: 700; }
+@media (min-width: 720px) { .card { padding: 26px 28px 28px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <img src="icons/apple-touch-icon.png" width="56" height="56" alt="">
+    <div>
+      <h1>개인정보처리방침</h1>
+      <p>방방곡곡 — 나만의 대한민국 관광지 지도</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <article class="card">
+    <p class="lead">방방곡곡(이하 &ldquo;앱&rdquo;)은 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 준수합니다. 이 방침은 앱이 어떤 정보를 다루고 다루지 않는지 알기 쉽게 설명합니다.</p>
+    <span class="meta">시행일 2026년 12월 29일 · 버전 1.0.0</span>
+
+    <section>
+      <h2><span class="n">1.</span>수집하는 개인정보</h2>
+      <p>앱은 <b>회원가입·로그인 절차가 없으며, 이름·전화번호·이메일 주소·위치 등 어떤 개인정보도 수집하지 않습니다.</b> 개발자는 이용자의 기록을 볼 수 있는 서버를 운영하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">2.</span>기기에만 저장되는 정보</h2>
+      <p>앱에서 &ldquo;가본 곳&rdquo;으로 표시한 관광지 기록은 <b>이용자 기기의 앱 내부 저장 공간에만</b> 저장됩니다. 이 정보는 외부 서버로 전송되지 않으며, 개발자나 제3자가 열람할 수 없습니다.</p>
+      <div class="box">
+        <table>
+          <thead><tr><th>항목</th><th>저장 위치</th><th>보관 기간</th><th>외부 전송</th></tr></thead>
+          <tbody>
+            <tr><td>가본 곳 표시<br>(관광지 번호)</td><td>기기 내부 저장소<br>(localStorage)</td><td>이용자가 지우거나 앱을 삭제할 때까지</td><td>없음</td></tr>
+            <tr><td>닉네임<br>(선택 입력)</td><td>기기 내부 저장소<br>(localStorage)</td><td>이용자가 지우거나 앱을 삭제할 때까지</td><td>없음</td></tr>
+            <tr><td>마지막으로 연 탭</td><td>앱 세션 저장소<br>(sessionStorage)</td><td>앱을 닫을 때까지</td><td>없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">3.</span>외부 서비스 연결</h2>
+      <p>관광지 상세 화면의 <b>&ldquo;Google 지도&rdquo;</b> 버튼을 누르면 기기의 브라우저 또는 Google 지도 앱으로 이동합니다. 이는 이용자가 버튼을 눌렀을 때만 일어나며, 이동한 뒤 Google이 받는 정보에는 Google의 개인정보처리방침(<a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>)이 적용됩니다. 앱은 그 정보를 수집하지 않습니다.</p>
+      <p>관광지 상세 화면을 열면 <b>관광지 사진</b>을 한국관광공사 TourAPI 이미지 서버(tong.visitkorea.or.kr)에서 불러옵니다. 이때 사진을 받기 위해 기기의 네트워크 접속 정보(IP 주소 등)가 해당 서버에 전달될 수 있으며, 앱은 그 정보를 저장하지 않습니다. 사진이 없는 관광지는 외부 요청이 없습니다.</p>
+      <p><b>유저 간 순위(리더보드) 서버는 현재 연결되어 있지 않습니다.</b> 연결 전에는 닉네임과 방문 기록이 기기 밖으로 전송되지 않습니다. 나중에 서버를 연결할 경우에는 그 내용을 이 방침에 먼저 반영해 알립니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">4.</span>사용하지 않는 권한</h2>
+      <p>앱은 <b>위치, 카메라, 마이크, 연락처, 사진, 알림</b> 권한을 요청하지 않으며 사용하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">5.</span>제3자 제공 · 광고 · 분석</h2>
+      <p>앱은 광고나 이용 기록 분석(트래픽 측정) 도구를 포함하지 않으며, 어떤 정보도 제3자에게 제공·판매하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">6.</span>아동의 개인정보</h2>
+      <p>앱은 아동으로부터 개인정보를 수집하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">7.</span>이용자의 권리와 삭제 방법</h2>
+      <ul>
+        <li>앱 안에서 &ldquo;안 가본 곳으로 되돌리기&rdquo;를 눌러 표시를 지울 수 있습니다.</li>
+        <li>기기 설정에서 앱을 삭제하거나 앱의 저장 데이터를 지우면 모든 기록이 함께 삭제됩니다.</li>
+        <li>기기 백업·복원 설정에 따라 기록이 백업에 포함될 수 있으며, 이는 이용자의 기기 설정에 따릅니다.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">8.</span>방침의 변경</h2>
+      <p>이 방침의 내용이 바뀌면 앱 화면과 이 페이지에 바뀐 내용과 시행일을 함께 알립니다.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">9.</span>문의처</h2>
+      <p>앱과 이 방침에 관한 문의는 아래로 연락해 주세요.</p>
+      <div class="contact">
+        <div><span>개발자</span><b>김경문</b></div>
+        <div><span>이메일</span><b><a href="mailto:ptpower1@naver.com">ptpower1@naver.com</a></b></div>
+      </div>
+    </section>
+
+    <a class="backbtn" href="index.html">← 방방곡곡으로 돌아가기</a>
+    <p class="foot">© 2026 방방곡곡 · 문의: <a href="mailto:ptpower1@naver.com">ptpower1@naver.com</a></p>
+  </article>
+</main>
+
+</body>
+</html>

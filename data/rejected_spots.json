@@ -1,0 +1,379 @@
+{
+  "count": 58,
+  "by_reason": {
+    "missing_coord": 47,
+    "out_of_korea_bounds": 11
+  },
+  "items": [
+    {
+      "contentid": "4268504",
+      "title": "각화제",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 북구 각화동 75"
+    },
+    {
+      "contentid": "4234155",
+      "title": "강화곤릉",
+      "reason": "missing_coord",
+      "addr1": "인천광역시 강화군 양도면 길정리 산 75"
+    },
+    {
+      "contentid": "4234156",
+      "title": "강화부근리지석묘",
+      "reason": "missing_coord",
+      "addr1": "인천광역시 강화군 하점면 부근리 317"
+    },
+    {
+      "contentid": "4268607",
+      "title": "강화석릉",
+      "reason": "missing_coord",
+      "addr1": "인천광역시 강화군 양도면 길정리 산182"
+    },
+    {
+      "contentid": "4160609",
+      "title": "경주 월성",
+      "reason": "missing_coord",
+      "addr1": "경상북도 경주시 인왕동387-1"
+    },
+    {
+      "contentid": "4234151",
+      "title": "광주천 천변공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 북구 임동 618"
+    },
+    {
+      "contentid": "129549",
+      "title": "구리시곤충생태관",
+      "reason": "missing_coord",
+      "addr1": "경기도 구리시 검배로 200 (수택동)"
+    },
+    {
+      "contentid": "4258192",
+      "title": "구산서낭당",
+      "reason": "missing_coord",
+      "addr1": "강원특별자치도 강릉시 성산면 구산리 556"
+    },
+    {
+      "contentid": "2754979",
+      "title": "급치산전망대",
+      "reason": "out_of_korea_bounds",
+      "addr1": "전남광주통합특별시 진도군 지산면 지산로 160-147",
+      "mapx": "117.9925662504",
+      "mapy": "19.6944274800"
+    },
+    {
+      "contentid": "4234158",
+      "title": "남생이못",
+      "reason": "missing_coord",
+      "addr1": "제주특별자치도 제주시 조천읍 신촌리 2498"
+    },
+    {
+      "contentid": "2733970",
+      "title": "대치유수지체육공원",
+      "reason": "out_of_korea_bounds",
+      "addr1": "서울특별시 강남구 역삼로107길 20-30 (대치동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4234140",
+      "title": "대호수변공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 나주시 대호동 122-1"
+    },
+    {
+      "contentid": "4160700",
+      "title": "무궁화공원",
+      "reason": "missing_coord",
+      "addr1": "경북 김천시 대항면 운수리 227-5"
+    },
+    {
+      "contentid": "4234136",
+      "title": "무등산보리밥거리",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 동구 지산동 691-67"
+    },
+    {
+      "contentid": "2469405",
+      "title": "밀양댐 물 문화관",
+      "reason": "out_of_korea_bounds",
+      "addr1": "경상남도 밀양시 단장면 고례2길 79-10",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4137536",
+      "title": "밀양아리랑대공원 어린이놀이터",
+      "reason": "missing_coord",
+      "addr1": "경남 밀양시 교동 492"
+    },
+    {
+      "contentid": "4086165",
+      "title": "밤일마을 음식문화거리",
+      "reason": "missing_coord",
+      "addr1": "경기도 광명시 하안동 839-4"
+    },
+    {
+      "contentid": "2763871",
+      "title": "방배배수지체육공원",
+      "reason": "out_of_korea_bounds",
+      "addr1": "서울특별시 서초구 남부순환로296길 4-9 (방배동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4268511",
+      "title": "방탄소년단 뷔 벽화거리",
+      "reason": "missing_coord",
+      "addr1": "대구광역시 서구 비산동 166-4"
+    },
+    {
+      "contentid": "4276153",
+      "title": "배꽃향기 유아숲체험원",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 나주시 남평읍 풍림리 산50-1"
+    },
+    {
+      "contentid": "4234143",
+      "title": "백조일손지묘(백조일손지지)",
+      "reason": "missing_coord",
+      "addr1": "제주특별자치도 서귀포 대정읍 상모리 586-1"
+    },
+    {
+      "contentid": "3456754",
+      "title": "부평 굴포누리 기후변화체험관",
+      "reason": "out_of_korea_bounds",
+      "addr1": "인천광역시 부평구 장제로 267 (갈산동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4276157",
+      "title": "북부공원",
+      "reason": "missing_coord",
+      "addr1": "경기도 파주시 문산읍 당동리 936"
+    },
+    {
+      "contentid": "4258195",
+      "title": "생태예술공원무장애나눔길",
+      "reason": "missing_coord",
+      "addr1": "경기도 안양시 만안구 석수동 산24-24"
+    },
+    {
+      "contentid": "2649844",
+      "title": "서해수호관",
+      "reason": "out_of_korea_bounds",
+      "addr1": "경기도 평택시 포승읍 2함대길 122",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4153076",
+      "title": "선덕여왕길",
+      "reason": "missing_coord",
+      "addr1": "경북 경주시 보문동 273-2"
+    },
+    {
+      "contentid": "4268508",
+      "title": "선사유적공원",
+      "reason": "missing_coord",
+      "addr1": "대구광역시 달서구 진천동 470-38"
+    },
+    {
+      "contentid": "920339",
+      "title": "성령대군묘",
+      "reason": "out_of_korea_bounds",
+      "addr1": "경기도 고양시 덕양구 성령길 40 (대자동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "2760249",
+      "title": "성촌공원",
+      "reason": "out_of_korea_bounds",
+      "addr1": "서울특별시 용산구 이촌로 124 (이촌동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4234138",
+      "title": "세량제",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 화순군 화순읍 세량리 98"
+    },
+    {
+      "contentid": "4234144",
+      "title": "송령이골",
+      "reason": "missing_coord",
+      "addr1": "제주특별자치도 서귀포시 남원읍 의귀리 1974-3"
+    },
+    {
+      "contentid": "2463284",
+      "title": "시화조력문화관",
+      "reason": "out_of_korea_bounds",
+      "addr1": "경기도 안산시 단원구 대부황금로 1927 (대부동동)",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4168267",
+      "title": "신불산",
+      "reason": "missing_coord",
+      "addr1": "울산 울주군 상북면 등억알프스리 산 180"
+    },
+    {
+      "contentid": "4177920",
+      "title": "안태공원",
+      "reason": "missing_coord",
+      "addr1": "경남 밀양시 삼랑진읍 안태리 754-5"
+    },
+    {
+      "contentid": "4234145",
+      "title": "영산강생활체육공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주 나주시 삼영동 117-6"
+    },
+    {
+      "contentid": "4234141",
+      "title": "영산지구공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 나주시 금천면 원곡리 957"
+    },
+    {
+      "contentid": "2930689",
+      "title": "오산반려동물테마파크",
+      "reason": "out_of_korea_bounds",
+      "addr1": "경기도 오산시 오산천로 72",
+      "mapx": "117.9926011767",
+      "mapy": "19.6944769449"
+    },
+    {
+      "contentid": "4234142",
+      "title": "우습제 생태공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 나주시 공산면 동촌리 943-1"
+    },
+    {
+      "contentid": "4276139",
+      "title": "운암제",
+      "reason": "missing_coord",
+      "addr1": "전남광주통합특별시 북구 운암동 1181-76"
+    },
+    {
+      "contentid": "4168098",
+      "title": "월현대산근린공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주 나주시 남평읍 교촌리 1-5"
+    },
+    {
+      "contentid": "2465230",
+      "title": "의암수력발전소",
+      "reason": "out_of_korea_bounds",
+      "addr1": "강원특별자치도 춘천시 신동면 옛경춘로 62-11",
+      "mapx": "117.9926027319",
+      "mapy": "19.6944770849"
+    },
+    {
+      "contentid": "4234137",
+      "title": "인천개항누리길",
+      "reason": "missing_coord",
+      "addr1": "인천 제물포구 관동1가 24"
+    },
+    {
+      "contentid": "4234159",
+      "title": "잃어버린마을 다랑쉬",
+      "reason": "missing_coord",
+      "addr1": "제주시 구좌읍 세화리 산6"
+    },
+    {
+      "contentid": "4276140",
+      "title": "죽곡댓잎소리길",
+      "reason": "missing_coord",
+      "addr1": "대구광역시 달성군 다사읍 죽곡리 566-20"
+    },
+    {
+      "contentid": "4168051",
+      "title": "지리산국립공원노고단코스",
+      "reason": "missing_coord",
+      "addr1": "전남광주 구례군 산동면"
+    },
+    {
+      "contentid": "4168112",
+      "title": "지석천친수공원",
+      "reason": "missing_coord",
+      "addr1": "전남광주 나주시 남평읍 남석리 694"
+    },
+    {
+      "contentid": "4258200",
+      "title": "진주 장흥리 숙종사제문비",
+      "reason": "missing_coord",
+      "addr1": "경상남도 진주시 집현면 장흥리 795"
+    },
+    {
+      "contentid": "4169796",
+      "title": "청리단길",
+      "reason": "missing_coord",
+      "addr1": "인천광역시 부평구 갈산동"
+    },
+    {
+      "contentid": "3076625",
+      "title": "청일조계지 경계 계단",
+      "reason": "missing_coord",
+      "addr1": "인천광역시 제물포구 선린동"
+    },
+    {
+      "contentid": "4234150",
+      "title": "초당동유적",
+      "reason": "missing_coord",
+      "addr1": "강원특별자치도 강릉시 초당동 84-2"
+    },
+    {
+      "contentid": "4170093",
+      "title": "포내 어촌체험마을",
+      "reason": "missing_coord",
+      "addr1": "인천 영종구 무의동 산260-10"
+    },
+    {
+      "contentid": "4169498",
+      "title": "푸른길공원 (1구간, 5구간)",
+      "reason": "missing_coord",
+      "addr1": "광주 북구 중흥동 광주역~광주 남구 진월동 동성중 입구"
+    },
+    {
+      "contentid": "4234139",
+      "title": "해거름마을공원",
+      "reason": "missing_coord",
+      "addr1": "제주특별자치도 제주시 한경면 판포리 1603-2"
+    },
+    {
+      "contentid": "4137399",
+      "title": "해천문화공원",
+      "reason": "missing_coord",
+      "addr1": "경상남도 밀양시 내이동 879-1"
+    },
+    {
+      "contentid": "4137402",
+      "title": "해천항일운동테마거리",
+      "reason": "missing_coord",
+      "addr1": "경남 밀양시 내이동 879-1"
+    },
+    {
+      "contentid": "4276219",
+      "title": "홍대 축제거리",
+      "reason": "missing_coord",
+      "addr1": "서울특별시 마포구 서교동 365-28"
+    },
+    {
+      "contentid": "4234154",
+      "title": "황방공원",
+      "reason": "missing_coord",
+      "addr1": "울산광역시 중구 서동 41-1"
+    },
+    {
+      "contentid": "4153344",
+      "title": "2.28자유광장",
+      "reason": "missing_coord",
+      "addr1": "대구 달서구 두류동 581-2"
+    }
+  ]
+}

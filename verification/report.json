@@ -1,0 +1,491 @@
+{
+  "checked_at": "2026-12-29 23:41:13",
+  "url": "www/index.html (local http server)",
+  "total": 96,
+  "passed": 96,
+  "failed": 0,
+  "console_errors": [],
+  "failed_requests": [],
+  "checks": [
+    {
+      "name": "document.title == 방방곡곡",
+      "ok": true,
+      "detail": "방방곡곡"
+    },
+    {
+      "name": "상단 제목 h1 == 방방곡곡",
+      "ok": true,
+      "detail": "방방곡곡"
+    },
+    {
+      "name": "viewport-fit=cover 메타",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest 링크",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apple-touch-icon 링크",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "메타 설명에 TourAPI·12,820 반영",
+      "ok": true,
+      "detail": "방방곡곡 — 한국관광공사 TourAPI 관광지 12,820곳. 안 가본 곳은 노랑, 가본 곳은 파랑으로 채우는 나만의 대한민국 관광지 방문 지도."
+    },
+    {
+      "name": "헤더 부제 TourAPI·12,820",
+      "ok": true,
+      "detail": "한국관광공사 TourAPI 관광지 12,820곳"
+    },
+    {
+      "name": "헤더 총계 /12,820",
+      "ok": true,
+      "detail": "/12,820"
+    },
+    {
+      "name": "리소스 /manifest.json 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/icon-192.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/icon-512.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/icon-maskable-512.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/apple-touch-icon.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /privacy.html 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /leaderboard-adapter.js 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /spots.js 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /korea-map.js 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "전국 지도 캔버스 렌더링",
+      "ok": true,
+      "detail": "{'w': 736, 'h': 636, 'sampled': 4826, 'total': 4825}"
+    },
+    {
+      "name": "관광지 데이터 12,820곳",
+      "ok": true,
+      "detail": "12820"
+    },
+    {
+      "name": "데이터 출처 TourAPI(KorService2)",
+      "ok": true,
+      "detail": "한국관광공사 TourAPI KorService2 (국문 관광정보 서비스_GW) areaBasedList2"
+    },
+    {
+      "name": "이용허락범위 제한 없음",
+      "ok": true,
+      "detail": "이용허락범위 제한 없음 (공공데이터포털)"
+    },
+    {
+      "name": "시·도 17개",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "17개 시·도 모두 관광지 존재",
+      "ok": true,
+      "detail": "[769, 356, 332, 493, 181, 131, 197, 53, 1592, 1327, 755, 958, 981, 1369, 1335, 1395, 596]"
+    },
+    {
+      "name": "지도 화면에 '광역단체 17' 칸",
+      "ok": true,
+      "detail": "17"
+    },
+    {
+      "name": "ⓘ 버튼 → 앱 정보 모달 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '방방곡곡' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '한국관광공사' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'TourAPI' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'KorService2' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'data.go.kr' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '이용허락범위 제한 없음' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '공공누리' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'cpyrhtDivCd' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'southkorea/southkorea-maps' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 'localStorage' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '개인정보처리방침' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '한국문화관광연구원' 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '제4유형' 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '2,295' 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모달에 '입장객통계' 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Esc → 모달 닫힘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "내 기록 탭 렌더",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "여행 통계 카드 6개",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "안 가본 추천 10곳",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "내 기록 하단 앱 정보 카드 보임",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "내 기록 버튼 → 모달 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "배경 클릭 → 모달 닫힘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html 로드",
+      "ok": true,
+      "detail": "http://127.0.0.1:46241/privacy.html"
+    },
+    {
+      "name": "privacy.html 제목",
+      "ok": true,
+      "detail": "개인정보처리방침 · 방방곡곡"
+    },
+    {
+      "name": "privacy.html에 '수집하는 개인정보' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 'localStorage' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 'Google 지도' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 'TourAPI' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 '문의처' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 '시행일' 포함",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html에 '제4유형' 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "돌아가기 → index.html",
+      "ok": true,
+      "detail": "http://127.0.0.1:46241/index.html"
+    },
+    {
+      "name": "toggleVisit → localStorage v_0 == '1'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "새로고침 후에도 방문 기록 유지",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "되돌리기 → localStorage v_0 제거",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "서울 드릴다운 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "서울 총계 = 데이터 서울 건수",
+      "ok": true,
+      "detail": "('769', 769)"
+    },
+    {
+      "name": "서울 시·군·구 선택 옵션 있음",
+      "ok": true,
+      "detail": "26"
+    },
+    {
+      "name": "정렬 기본값 옵션",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사진 있는 서울 관광지 존재",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "상세 시트 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트 사진 표시",
+      "ok": true,
+      "detail": "https://tong.visitkorea.or.kr/cms/resource/64/3432064_image2_1.jpg"
+    },
+    {
+      "name": "사진 로드 완료(naturalWidth>0)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "사진 출처·공공누리 표기",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트 TourAPI contentId·이용허락범위",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트 주소 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트에 옛 입장객 통계 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Google 지도 링크 존재",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Google 지도 링크 target=_blank·noopener",
+      "ok": true,
+      "detail": "('_blank', 'noopener noreferrer')"
+    },
+    {
+      "name": "Google 지도 링크 형식",
+      "ok": true,
+      "detail": "https://www.google.com/maps/search/?api=1&query=37.496038,127.070752"
+    },
+    {
+      "name": "상세 시트에서 방문 체크 저장",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트에서 방문 해제",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "드릴다운 닫으면 지도 화면 복귀",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "유저 랭킹 탭 렌더",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "내 프로필 카드(닉네임 입력) 있음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "서버 미연결 안내 표시",
+      "ok": true,
+      "detail": "아직 유저 순위 서버가 연결되지 않았어요. 지금 이 기기에는 내 기록만 저장되어 있어 다른 이용자와 견줄 수 없습니다. 서버(Supabase·Firebase 등)를 연결하면 이 화면에 전체 유저 순위가 표시됩니다. "
+    },
+    {
+      "name": "가짜 유저 행 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "유저 순위 빈 상태 안내",
+      "ok": true,
+      "detail": "순위\n닉네임\n가본 곳\n전국 정복률\n서버 연결 전이라 표시할 유저가 없어요.\n연결되면 여기에 순위 · 닉네임 · 가본 곳 · 전국 정복률이 나타납니다."
+    },
+    {
+      "name": "유저 순위 열 머리글(순위·닉네임·가본 곳·정복률)",
+      "ok": true,
+      "detail": "순위\n닉네임\n가본 곳\n전국 정복률\n서버 연결 전이라 표시할 유저가 없어요.\n연결되면 여기에 순위 · 닉네임 · 가본 곳 · 전국 정복률이 나타납니다."
+    },
+    {
+      "name": "어댑터 로컬(미연결) 상태",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "어댑터 fetchTop → connected false·빈 rows",
+      "ok": true,
+      "detail": "{'connected': False, 'provider': 'local', 'rows': []}"
+    },
+    {
+      "name": "내 방문율 순위 17개 시·도",
+      "ok": true,
+      "detail": "17"
+    },
+    {
+      "name": "배지 8개 표시",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "닉네임 localStorage(kt_nick) 저장",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "닉네임 바꿔도 유저 행은 여전히 없음(가짜 없음)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "방문율 순위 행 → 시·도 드릴다운",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "다크 모드 배경 적용",
+      "ok": true,
+      "detail": "rgb(11, 19, 34)"
+    },
+    {
+      "name": "넓은 화면 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "모바일 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "콘솔 에러 0건",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "실패한 요청 0건",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

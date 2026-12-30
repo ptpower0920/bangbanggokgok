@@ -1,0 +1,28 @@
+# 의존성·빌드 산출물 (워크플로가 필요할 때 다시 만듦)
+node_modules/
+android/
+ios/
+build/
+.gradle/
+*.apk
+*.aab
+*.ipa
+
+# 서명·비밀값 (절대 커밋 금지)
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+
+# 데이터 수집 서비스키는 환경변수로만 (DATA_GO_KR_API_KEY)
+secrets/
+local.properties
+
+# OS·편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,2341 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>방방곡곡</title>
+<meta name="description" content="방방곡곡 — 한국관광공사 TourAPI 관광지 12,820곳. 안 가본 곳은 노랑, 가본 곳은 파랑으로 채우는 나만의 대한민국 관광지 방문 지도.">
+<meta name="theme-color" content="#0E57BE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1322" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="방방곡곡">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<style>
+/*
+  단비님 요청(2026-12-27): "선거 당선지역 표기 방법처럼" —
+  대한민국 지도는 순백색, 안 가본 관광지는 노란 점, 가본 곳은 파란 점.
+  광역단체는 방문 비율에 따라 하늘색 → 파랑 단계로 칠하고 집계 배지(서울 3/18)를 얹는다.
+  지도 아래에는 17개 광역단체 칸(grid)을 두고, 칸이나 지도 위 지역을 누르면
+  그 지역만 크게 보는 단독 화면(드릴다운)으로 들어가 노란/파란 관광지 칸에서 바로 찍는다.
+  닫으면(완료 · 전국 지도로) 전국 지도로 돌아와 방금 지역의 집계를 토스트·하이라이트로 보여 준다.
+  바다·땅 정지 화면은 라이트/다크 모두 '지도는 흰 땅'을 유지해 점 색 대비를 지킨다.
+*/
+:root {
+  --bg: #EEF2F7;
+  --card: #FFFFFF;
+  --card-2: #F5F8FC;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --muted: #52627A;
+  --line: #CBD5E1;
+  --line-soft: #E2E8F0;
+  --track: rgba(15, 23, 42, .12);
+  --blue: #2563EB;
+  --blue-text: #1D4ED8;
+  --blue-soft: #DBEAFE;
+  --chip-on-bg: #1E293B;
+  --chip-on-ink: #FFFFFF;
+  --yellow: #FACC15;
+  --yellow-ink: #713F12;
+  --sea1: #EAF0F6;
+  --sea2: #DBE4EE;
+  --sea-ink: #334155;
+  --leader: rgba(71, 85, 105, .8);
+  --chrome: #FFFFFF;
+  --shadow: 0 10px 28px rgba(15, 23, 42, .16);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, .10);
+  --tabh: 58px;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1322;
+    --card: #121C2F;
+    --card-2: #1A2740;
+    --ink: #EAF1FB;
+    --ink-2: #C9D5E5;
+    --muted: #9FB0C7;
+    --line: #2C3D57;
+    --line-soft: #1F2E45;
+    --track: rgba(255, 255, 255, .14);
+    --blue: #3B82F6;
+    --blue-text: #93C5FD;
+    --blue-soft: #1E3A5F;
+    --chip-on-bg: #E2E8F0;
+    --chip-on-ink: #0B1322;
+    --sea1: #1D2E4C;
+    --sea2: #0E1A2E;
+    --sea-ink: #475569;
+    --leader: rgba(203, 213, 225, .55);
+    --chrome: #0F192B;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, .4);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--bg);
+  overflow: hidden; -webkit-text-size-adjust: 100%; word-break: keep-all;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.num, .rk { font-variant-numeric: tabular-nums; }
+
+.view { position: fixed; inset: 0; display: none; }
+.view.active { display: block; }
+
+/* ---------- 공통: 칩·범례·검색 ---------- */
+.chiprow { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; min-width: 0; }
+.chiprow::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; height: 44px; padding: 0 13px; border-radius: 22px; border: 1.5px solid var(--line);
+  background: var(--card); color: var(--ink-2); font-size: 13.5px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  transition: transform .12s ease-out, background-color .15s ease-out, border-color .15s ease-out;
+}
+.chip:active { transform: scale(.97); }
+.chip .cn { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15.5px; font-weight: 600; }
+.chip.on { background: var(--chip-on-bg); color: var(--chip-on-ink); border-color: var(--chip-on-bg); }
+.chip[data-f="unvisited"], .chip[data-mode="unvisited"] { border-color: #EAB308; }
+.chip[data-f="unvisited"].on, .chip[data-mode="unvisited"].on { background: #FACC15; color: #1E293B; border-color: #CA8A04; }
+.chip[data-f="visited"], .chip[data-mode="visited"] { border-color: #93C5FD; }
+.chip[data-f="visited"].on, .chip[data-mode="visited"].on { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+
+.lg { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; flex: none; }
+.lg-y { background: #FACC15; border: 1.5px solid #78350F; box-sizing: border-box; }
+.lg-b { background: #1D4ED8; box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 2.5px #93C5FD; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; margin: 7px 4px 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.legend > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.lg-hint { font-weight: 500; }
+
+.searchwrap { position: relative; }
+.searchwrap input {
+  width: 100%; height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card);
+  padding: 0 44px 0 14px; font-size: 15px; box-shadow: var(--shadow-sm);
+  -webkit-appearance: none; appearance: none; color: var(--ink);
+}
+.searchwrap input::placeholder { color: var(--muted); opacity: .85; }
+.searchwrap input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-soft); }
+.searchwrap input::-webkit-search-cancel-button { display: none; }
+.searchwrap .clr { position: absolute; right: 1px; top: 1px; width: 44px; height: 44px; border-radius: 12px; font-size: 15px; color: var(--muted); display: none; }
+.searchwrap .clr.show { display: block; }
+.searchlist {
+  position: absolute; left: 0; right: 0; top: 50px; margin: 0; padding: 4px; list-style: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  max-height: 320px; overflow-y: auto; z-index: 15;
+}
+.searchlist li button { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; text-align: left; border-radius: 10px; color: var(--ink); }
+.searchlist li button:active { background: var(--card-2); }
+.searchlist .srk { font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 600; color: var(--blue-text); min-width: 36px; }
+.searchlist .sname { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.searchlist .sg { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.searchlist .sempty { padding: 10px 12px; font-size: 13px; color: var(--muted); }
+
+.mapzoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.mapzoom button {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--card) 94%, transparent); border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm); font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1;
+}
+.mapzoom button:active { transform: scale(.95); }
+.mapzoom .reset { font-size: 18px; }
+
+/* ---------- 전국 지도 화면 ---------- */
+.natpage { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 8px); }
+.natleft, .natright { min-width: 0; }
+.nathead { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 4px; }
+.nat-title { min-width: 0; }
+.nat-title h1 { font-family: 'Do Hyeon', 'Pretendard', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1; letter-spacing: .01em; text-wrap: balance; }
+.nat-title p { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nattotal { flex: none; text-align: right; }
+.nattotal .nt-k { display: block; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.1; }
+.nattotal .nt-v { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; }
+.nattotal .nt-v b { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 27px; font-weight: 600; line-height: 1.05; color: var(--blue-text); }
+.nattotal .nt-v i { font-style: normal; font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15px; color: var(--muted); }
+.nattotal .nt-v em { font-style: normal; font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15px; font-weight: 600; color: var(--blue-text); margin-left: 3px; }
+.nt-bar { width: 116px; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 4px 0 0 auto; }
+.nt-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 3px; transition: width .25s ease-out; }
+
+.natmapwrap { padding: 0 10px; }
+.natmapbox { position: relative; height: clamp(260px, calc(100vh - 524px), 460px); border-radius: 20px; overflow: hidden; background: var(--sea2); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+#mapCanvas, #sdCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.natright { padding: 0 10px 4px; }
+.natsearch { margin-top: 8px; }
+.gridsec { margin-top: 10px; }
+.gridhead { display: flex; align-items: baseline; gap: 7px; margin: 0 2px 6px; }
+.gridhead h2 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 18px; line-height: 1.2; }
+.gridhead small { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.sidogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
+.provcell {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  min-height: 52px; padding: 7px 7px 8px; border-radius: 12px; text-align: left;
+  border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #1E293B;
+  transition: transform .12s ease-out, box-shadow .15s ease-out;
+}
+.provcell:active { transform: scale(.97); }
+.pc-line { display: flex; align-items: baseline; gap: 3px; min-width: 0; }
+.pc-name { font-size: 13px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.pc-count { margin-left: auto; font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pc-dot { width: 9px; height: 9px; border-radius: 50%; background: #FACC15; border: 1.5px solid #78350F; box-sizing: border-box; flex: none; align-self: center; }
+.provcell.zero .pc-count { color: #64748B; }
+.provcell.has { border: 2px solid #1D4ED8; background: var(--tint, #DBEAFE); color: #0B1B3A; box-shadow: 0 2px 10px rgba(37, 99, 235, .18); }
+.provcell.has .pc-dot { display: none; }
+.provcell.has .pc-count { color: #0B1B3A; }
+.pc-bar { display: block; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, .12); overflow: hidden; }
+.provcell.zero .pc-bar { background: #E2E8F0; }
+.pc-bar i { display: block; height: 100%; border-radius: 3px; background: #2563EB; }
+.provcell.flash { animation: pcflash 3.4s ease-out 1; }
+@keyframes pcflash {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .8); }
+  15% { box-shadow: 0 0 0 4px rgba(37, 99, 235, .8); }
+  70% { box-shadow: 0 0 0 4px rgba(37, 99, 235, .45); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+.nattoast {
+  position: fixed; left: 10px; right: 10px; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 10px); z-index: 30;
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px;
+  background: #1D4ED8; color: #FFFFFF; box-shadow: 0 10px 26px rgba(15, 23, 42, .3);
+  transform: translateY(16px); opacity: 0; transition: transform .2s ease-out, opacity .2s ease-out; pointer-events: none;
+}
+.nattoast.show { transform: translateY(0); opacity: 1; }
+.nattoast .nt-check { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #1D4ED8; display: grid; place-items: center; font-size: 17px; font-weight: 900; }
+.nattoast .nt-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nattoast .nt-body b { font-size: 15px; font-weight: 800; }
+.nattoast .nt-body span { font-size: 12.5px; font-weight: 600; color: #DBEAFE; }
+
+/* ---------- 광역단체 단독 화면(드릴다운) ---------- */
+.sidolayer { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; background: var(--bg); }
+.sidolayer.open { display: flex; }
+body.in-sido #tabbar { display: none; }
+.sdhead { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 9px; background: var(--chrome); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-sm); z-index: 5; }
+.sdtitle { flex: 1; min-width: 0; }
+.sdtitle h2 { font-family: 'Do Hyeon', 'Pretendard', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdcount { font-size: 13px; color: var(--ink-2); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+.sdcount b { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 20px; font-weight: 600; color: var(--blue-text); }
+.sdcount em { font-style: normal; font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 16px; font-weight: 600; color: var(--blue-text); }
+.sdbar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 4px; max-width: 230px; }
+.sdbar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 3px; transition: width .2s ease-out; }
+.donebtn {
+  flex: none; height: 48px; padding: 0 12px; border-radius: 14px; background: #2563EB; color: #FFFFFF;
+  font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .32); white-space: nowrap; min-width: 44px;
+  transition: transform .12s ease-out, background-color .15s ease-out;
+}
+.donebtn svg { width: 16px; height: 16px; flex: none; }
+.donebtn:active { transform: scale(.97); background: #1D4ED8; }
+
+.sdbody { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 10px calc(26px + env(safe-area-inset-bottom)); }
+.sdinner { min-width: 0; }
+.sdmapbox { position: relative; height: clamp(230px, 31vh, 340px); border-radius: 18px; overflow: hidden; background: var(--sea2); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.sdctrl { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.sdselects { display: flex; gap: 6px; min-width: 0; }
+.sdselects select {
+  flex: 1; min-width: 0; height: 44px; border-radius: 12px; border: 1.5px solid var(--line);
+  background-color: var(--card); color: var(--ink); padding: 0 32px 0 11px; font-size: 13.5px; font-weight: 700;
+  -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+  background-image: var(--chev); background-repeat: no-repeat; background-position: right 11px center;
+}
+.sdcountline { margin: 9px 3px 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.sdcountline b { color: var(--ink); }
+
+.spotgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.spotcell {
+  display: flex; align-items: stretch; min-height: 82px; border-radius: 14px; overflow: hidden; position: relative;
+  border: 1.5px solid #EAB308; background: #FEF08A; color: #1E293B;
+  transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
+}
+.spotcell.on { background: #2563EB; border-color: #1D4ED8; color: #FFFFFF; box-shadow: 0 3px 12px rgba(37, 99, 235, .3); }
+.spotmain { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 7px 4px 8px 9px; text-align: left; color: inherit; }
+.spotmain:active { filter: brightness(.95); }
+.sc-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.sc-rank { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.25; padding: 0 5px; border-radius: 6px; background: rgba(15, 23, 42, .10); color: #1E293B; flex: none; }
+.spotcell.on .sc-rank { background: #FFFFFF; color: #1D4ED8; }
+.sc-gu { font-size: 11.5px; font-weight: 700; color: #713F12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.spotcell.on .sc-gu { color: #FFFFFF; }
+.sc-check { flex: none; margin-left: auto; width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid rgba(113, 63, 18, .55); box-sizing: border-box; display: grid; place-items: center; font-size: 12px; font-weight: 800; line-height: 1; }
+.spotcell.on .sc-check { background: #FFFFFF; border-color: #FFFFFF; color: #1D4ED8; }
+.sc-name { font-size: 14px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-word; overflow-wrap: anywhere; }
+.sc-vis { font-size: 11px; font-weight: 600; color: #713F12; }
+.sc-vis b { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 14.5px; font-weight: 600; color: #1E293B; }
+.spotcell.on .sc-vis { color: #FFFFFF; }
+.spotcell.on .sc-vis b { color: #FFFFFF; }
+.spotpin { flex: none; width: 44px; display: grid; place-items: center; color: #713F12; border-left: 1px solid rgba(15, 23, 42, .12); }
+.spotpin:active { background: rgba(15, 23, 42, .08); }
+.spotcell.on .spotpin { color: #FFFFFF; border-left-color: rgba(255, 255, 255, .22); }
+.spotcell.on .spotpin:active { background: rgba(255, 255, 255, .14); }
+.spotcell.focus { animation: cellfocus 1.7s ease-out 1; }
+@keyframes cellfocus {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .85); }
+  25% { box-shadow: 0 0 0 3px rgba(37, 99, 235, .85); }
+  100% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0); }
+}
+.sdempty { grid-column: 1 / -1; padding: 22px 10px; text-align: center; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.more { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font-weight: 700; color: var(--ink-2); }
+.more:active { background: var(--card-2); }
+
+.sdsheet { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 8; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 11px 14px 12px; }
+.sh-top { display: flex; align-items: center; gap: 7px; padding-right: 42px; position: relative; }
+.sh-rank { font-size: 12px; font-weight: 700; color: var(--blue-text); background: var(--blue-soft); border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
+.sh-rank b { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; }
+.sh-gu { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-close { position: absolute; right: -8px; top: -8px; width: 44px; height: 44px; border-radius: 12px; font-size: 16px; color: var(--muted); }
+.sh-name { font-family: 'Do Hyeon', 'Pretendard', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.2; margin: 2px 0 7px; }
+.sh-grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+.sh-grid > div { background: var(--card-2); border-radius: 10px; padding: 5px 8px 4px; min-width: 0; }
+.sh-grid span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.sh-grid b { display: block; font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-grid .tot { background: var(--blue-soft); }
+.sh-grid .tot b { color: var(--blue-text); }
+.sh-note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.sh-note .ok { color: var(--ink-2); }
+.sh-btns { display: flex; gap: 8px; margin-top: 8px; }
+.btn { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 14px; font-size: 14.5px; font-weight: 800; text-decoration: none; border: 1.5px solid var(--line); background: var(--card-2); color: var(--ink); white-space: nowrap; transition: transform .12s ease-out; }
+.btn:active { transform: scale(.98); }
+.btn.mark { flex: 1 1 auto; background: #2563EB; border-color: #1D4ED8; color: #FFFFFF; }
+.btn.unmark { flex: 1 1 auto; background: var(--card); border-color: #2563EB; color: var(--blue-text); }
+.btn.ghost { flex: 0 1 auto; }
+
+/* ---------- 관광지 순위·내 순위 페이지 ---------- */
+.page {
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px);
+  background: var(--bg);
+}
+.phead { padding: 2px 2px 8px; }
+.phead h2 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 24px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.phead h2 small { font-family: 'Pretendard', sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); }
+.rankctrl { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.rankctrl select {
+  height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background-color: var(--card); color: var(--ink);
+  padding: 0 34px 0 11px; font-size: 14px; font-weight: 700; width: 100%; -webkit-appearance: none; appearance: none;
+  background-image: var(--chev); background-repeat: no-repeat; background-position: right 12px center;
+}
+.rankcount { margin: 9px 3px 7px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.rankcount b { color: var(--ink); }
+
+.cardlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rcard { display: flex; align-items: stretch; min-height: 68px; border-radius: 14px; overflow: hidden; border: 1.5px solid #EAB308; background: #FEF08A; color: #1E293B; }
+.rcard.on { background: #2563EB; border-color: #1D4ED8; color: #FFFFFF; box-shadow: 0 3px 12px rgba(37, 99, 235, .28); }
+.rmain { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 4px 7px 11px; text-align: left; color: inherit; }
+.rmain:active { filter: brightness(.95); }
+.rc-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.rc-rank { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15px; font-weight: 600; padding: 0 5px; border-radius: 6px; background: rgba(15, 23, 42, .10); flex: none; }
+.rcard.on .rc-rank { background: #FFFFFF; color: #1D4ED8; }
+.rc-gu { font-size: 11.5px; font-weight: 700; color: #713F12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rcard.on .rc-gu { color: #FFFFFF; }
+.rc-state { margin-left: auto; flex: none; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(113, 63, 18, .5); color: #713F12; }
+.rcard.on .rc-state { background: #FFFFFF; border-color: #FFFFFF; color: #1D4ED8; }
+.rc-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-vis { font-size: 11px; font-weight: 600; color: #713F12; }
+.rc-vis b { font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 15px; font-weight: 600; color: #1E293B; }
+.rcard.on .rc-vis { color: #FFFFFF; }
+.rcard.on .rc-vis b { color: #FFFFFF; }
+.rc-pin { flex: none; width: 48px; display: grid; place-items: center; color: #713F12; border-left: 1px solid rgba(15, 23, 42, .12); }
+.rcard.on .rc-pin { color: #FFFFFF; border-left-color: rgba(255, 255, 255, .22); }
+.rc-pin:active { background: rgba(15, 23, 42, .08); }
+.rcard.on .rc-pin:active { background: rgba(255, 255, 255, .14); }
+.recbtn { flex: none; width: 92px; align-self: stretch; border-left: 1px solid rgba(15, 23, 42, .12); color: #1E293B; font-size: 12.5px; font-weight: 800; background: rgba(255, 255, 255, .45); display: grid; place-items: center; }
+.recbtn:active { background: rgba(255, 255, 255, .75); }
+.credit { margin: 16px 4px 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
+/* ---------- 내 순위 ---------- */
+.hero { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-sm); padding: 14px 14px 14px 12px; margin-top: 4px; }
+.ring { flex: none; width: 116px; height: 116px; border-radius: 50%; background: conic-gradient(#2563EB calc(var(--p, 0) * 1%), var(--line-soft) 0); display: flex; align-items: center; justify-content: center; }
+.ringin { width: 88px; height: 88px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ringin b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 26px; line-height: 1.05; color: var(--blue-text); }
+.ringin span { font-size: 10.5px; color: var(--muted); margin-top: 1px; font-weight: 600; }
+.heroinfo { flex: 1; min-width: 0; }
+.hero-k { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.hero-tier { font-family: 'Do Hyeon', sans-serif; font-size: 23px; line-height: 1.2; margin: 1px 0 5px; }
+.hero-next { font-size: 12.5px; color: var(--muted); }
+.hero-next b { color: var(--ink); }
+.bar { height: 10px; border-radius: 5px; background: var(--line-soft); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #60A5FA, #2563EB); border-radius: 5px; }
+.honest { margin: 8px 4px 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.honest b { color: var(--ink); }
+.block { margin-top: 16px; }
+.block h3 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 18px; margin: 0 2px 7px; display: flex; align-items: baseline; gap: 6px; }
+.block h3 small { font-family: 'Pretendard', sans-serif; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.sbs { display: flex; flex-direction: column; gap: 5px; }
+.sbrow { display: grid; grid-template-columns: 40px 62px minmax(0, 1fr) 50px 10px; align-items: center; gap: 7px; min-height: 46px; padding: 0 10px; text-align: left; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line-soft); }
+.sbrow:active { background: var(--card-2); }
+.sbrow.has { border-color: #93C5FD; }
+.sbn { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.sbv { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.sbbar { display: block; height: 10px; border-radius: 5px; background: var(--line-soft); overflow: hidden; }
+.sbbar i { display: block; height: 100%; background: #2563EB; border-radius: 5px; }
+.sbp { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; text-align: right; color: var(--muted); white-space: nowrap; }
+.sbrow.has .sbp { color: var(--blue-text); }
+.sbgo { color: var(--muted); font-size: 16px; text-align: right; line-height: 1; }
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.statcard { background: var(--card); border: 1px solid var(--line-soft); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.statcard b { display: block; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.2; color: var(--blue-text); overflow-wrap: anywhere; }
+.statcard span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+/* ---------- 탭바 ---------- */
+#tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--chrome); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabinner { display: flex; height: var(--tabh); }
+#tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
+#tabbar svg { width: 23px; height: 23px; }
+#tabbar button.on { color: var(--blue-text); }
+.tabdot { width: 4px; height: 4px; border-radius: 2px; background: var(--blue); opacity: 0; }
+#tabbar button.on .tabdot { opacity: 1; }
+
+@media (min-width: 760px) {
+  .natpage { overflow: hidden; padding-bottom: 0; }
+  .natcols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 18px; max-width: 1180px; height: 100%; margin: 0 auto; padding: 12px 20px calc(var(--tabh) + env(safe-area-inset-bottom) + 12px); }
+  .natleft { display: flex; flex-direction: column; min-height: 0; }
+  .nathead { padding: 4px 6px 6px; }
+  .natmapwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 6px; }
+  .natmapbox { flex: 1; height: auto; min-height: 280px; }
+  .natright { overflow-y: auto; padding: 0 6px 6px; min-height: 0; }
+  .natsearch { margin-top: 4px; }
+  .gridsec { margin-top: 14px; }
+  .sidogrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .provcell { min-height: 56px; }
+  .nattoast { left: 50%; right: auto; width: min(520px, calc(100% - 24px)); transform: translate(-50%, 16px); }
+  .nattoast.show { transform: translate(-50%, 0); }
+  .page { max-width: 780px; margin: 0 auto; }
+  .tabinner { max-width: 780px; margin: 0 auto; }
+  .sdbody { padding: 12px 16px calc(26px + env(safe-area-inset-bottom)); }
+  .sdinner { max-width: 980px; margin: 0 auto; }
+  .sdhead { padding-left: max(16px, calc((100% - 980px) / 2)); padding-right: max(16px, calc((100% - 980px) / 2)); }
+  .sdmapbox { height: 330px; }
+  .spotgrid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+  .sdsheet { left: 50%; right: auto; width: min(560px, calc(100% - 16px)); transform: translateX(-50%); }
+}
+
+/* ---------- 앱 정보 · 데이터 출처 · 개인정보처리방침 (안내 모달) ---------- */
+.nat-title-row { display: flex; align-items: center; gap: 0; height: 24px; }
+.nat-title-row h1 { min-width: 0; }
+.infobtn { flex: none; width: 44px; height: 44px; margin: -10px -10px -10px -4px; display: grid; place-items: center; color: var(--ink-2); opacity: .9; border-radius: 50%; }
+.infobtn:active { opacity: 1; background: var(--track); }
+.infobtn svg { width: 21px; height: 21px; }
+
+.infohome { margin-top: 18px; padding: 14px 14px 13px; border-radius: 16px; background: var(--card); border: 1px solid var(--line-soft); box-shadow: var(--shadow-sm); }
+.infohome h3 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 19px; line-height: 1.2; display: flex; align-items: baseline; gap: 7px; }
+.infohome h3 small { font-family: 'Pretendard', sans-serif; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.infohome p { margin-top: 5px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.infohome .inforow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.infohome .btn { flex: 1 1 auto; min-height: 46px; padding: 0 12px; font-size: 13.5px; }
+
+.infoover { position: fixed; inset: 0; z-index: 60; display: none; }
+.infoover.open { display: block; }
+.infoback { position: absolute; inset: 0; background: rgba(15, 23, 42, .55); }
+.infodlg {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--card); color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--shadow);
+  padding: 0 18px calc(22px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.infodlg:focus { outline: none; }
+.infohead {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
+  margin: 0 -18px; padding: 12px 12px 10px 18px; background: var(--card); border-bottom: 1px solid var(--line-soft);
+}
+.infohead .ibrand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.infohead img { width: 44px; height: 44px; border-radius: 11px; flex: none; display: block; }
+.infohead h2 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.15; }
+.infohead small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.infoclose { flex: none; width: 44px; height: 44px; border-radius: 12px; font-size: 17px; color: var(--muted); display: grid; place-items: center; }
+.infoclose:active { background: var(--card-2); }
+.infosec { margin-top: 16px; }
+.infosec h3 { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 17px; line-height: 1.25; margin: 0 0 6px; }
+.infosec p, .infosec li { font-size: 13px; line-height: 1.62; color: var(--ink-2); }
+.infosec p + p { margin-top: 6px; }
+.infosec b { color: var(--ink); }
+.infosec .src { padding: 10px 12px 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line-soft); }
+.infosec .src + .src { margin-top: 7px; }
+.infosec .src p { font-size: 12.5px; line-height: 1.6; }
+.infosec .pillrow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.pill { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-text); }
+.infosec .note { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 6px; }
+.infolinkbtn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 50px; margin-top: 9px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card-2); font-size: 14px; font-weight: 800; color: var(--ink); text-decoration: none; }
+.infolinkbtn:active { background: var(--card); }
+.infolinkbtn span { font-weight: 600; font-size: 12px; color: var(--muted); }
+.infofoot { margin: 16px 2px 0; font-size: 11.5px; color: var(--muted); }
+@media (min-width: 760px) {
+  .infodlg {
+    left: 50%; right: auto; top: 50%; bottom: auto; width: min(620px, calc(100% - 32px));
+    max-height: min(86vh, 920px); transform: translate(-50%, -50%); border-radius: 22px;
+    padding-bottom: 22px;
+  }
+}
+/* ---------- 상세 시트 사진 · 유저 랭킹 ---------- */
+.sdsheet { max-height: min(72vh, 560px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sh-img { margin: 1px 0 7px; border-radius: 12px; overflow: hidden; background: var(--card-2); border: 1px solid var(--line-soft); }
+.sh-img img { display: block; width: 100%; height: auto; max-height: 190px; object-fit: contain; }
+.sh-attr { padding: 4px 8px 5px; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.sh-addr { margin: 5px 0 5px; font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+.sh-addr b { color: var(--muted); font-weight: 700; margin-right: 4px; }
+.sh-cid { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.lbme { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); padding: 12px 14px; margin-top: 4px; }
+.lbav { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-text); display: grid; place-items: center; font-family: 'Do Hyeon', sans-serif; font-size: 24px; }
+.lbinfo { flex: 1; min-width: 0; }
+.lbname { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lbnick { font: inherit; font-weight: 800; font-size: 14.5px; width: min(140px, 46vw); height: 36px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card-2); color: var(--ink); padding: 0 8px; }
+.lbtier { font-size: 11px; font-weight: 800; background: var(--blue-soft); color: var(--blue-text); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.lbstat { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+.lbstat b { color: var(--ink); font-family: 'Barlow Condensed', 'Pretendard', sans-serif; font-size: 16px; }
+.lbnotice { margin-top: 9px; padding: 11px 13px; border-radius: 14px; background: var(--card-2); border: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.lbnotice b { color: var(--ink); }
+.lbcolhead { display: grid; grid-template-columns: 34px minmax(0, 1fr) 66px 58px; gap: 6px; padding: 0 12px 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
+.lbrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 66px 58px; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line-soft); }
+.lbrow.me { border-color: #93C5FD; }
+.lbrow .lbrk { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 600; color: var(--blue-text); }
+.lbrow .lbnm { font-weight: 800; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbrow .lbvc { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; text-align: right; }
+.lbrow .lbpc { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; text-align: right; color: var(--muted); }
+.lbempty { padding: 16px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line-soft); text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.lbrow.sido { display: grid; grid-template-columns: 26px 46px minmax(0, 1fr) 60px 46px 10px; align-items: center; gap: 6px; min-height: 46px; padding: 0 9px; text-align: left; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line-soft); width: 100%; }
+.lbrow.sido.has { border-color: #93C5FD; }
+.lbrow.sido .lbrk { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; color: var(--muted); }
+.lbrow.sido.has .lbrk { color: var(--blue-text); }
+.lbrow.sido .lbsn { font-weight: 800; font-size: 13px; white-space: nowrap; }
+.lbrow.sido .lbbar { display: block; height: 9px; border-radius: 5px; background: var(--line-soft); overflow: hidden; }
+.lbrow.sido .lbbar i { display: block; height: 100%; background: #2563EB; border-radius: 5px; }
+.lbrow.sido .lbvc { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; text-align: right; color: var(--ink-2); white-space: nowrap; }
+.lbrow.sido .lbpc { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; text-align: right; color: var(--muted); white-space: nowrap; }
+.lbrow.sido.has .lbpc { color: var(--blue-text); }
+.lbrow.sido .lbgo { color: var(--muted); text-align: right; line-height: 1; }
+.badgegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.badge { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line-soft); opacity: .5; }
+.badge.on { opacity: 1; border-color: #93C5FD; }
+.badge b { font-size: 12.5px; }
+.badge span { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ===== 전국 지도 (지도 탭) ===== -->
+<section id="view-map" class="view active" aria-label="전국 관광지 지도">
+  <div id="natPage" class="natpage">
+    <div class="natcols">
+      <div class="natleft">
+        <header class="nathead">
+          <div class="nat-title">
+            <div class="nat-title-row">
+              <h1>방방곡곡</h1>
+              <button id="infoOpen" class="infobtn" type="button" aria-label="방방곡곡 앱 정보 · 데이터 출처 · 개인정보처리방침" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </div>
+            <p id="natSub">한국관광공사 TourAPI 관광지 12,820곳</p>
+          </div>
+          <div class="nattotal" aria-live="polite">
+            <span class="nt-k">가본 곳</span>
+            <span class="nt-v"><b id="natVis">0</b><i id="natTot">/12,820</i><em id="natPct">0.0%</em></span>
+            <div class="nt-bar" aria-hidden="true"><i id="natBar"></i></div>
+          </div>
+        </header>
+        <div class="natmapwrap">
+          <div class="natmapbox" id="natMapBox">
+            <canvas id="mapCanvas" aria-label="대한민국 광역단체 지도 — 지도나 아래 칸을 누르면 그 지역만 크게 봅니다"></canvas>
+            <div class="mapzoom" role="group" aria-label="지도 확대·축소">
+              <button id="zoomIn" type="button" aria-label="확대">+</button>
+              <button id="zoomOut" type="button" aria-label="축소">−</button>
+              <button id="zoomReset" class="reset" type="button" aria-label="전국 보기로 초기화">⌂</button>
+            </div>
+          </div>
+          <p class="legend">
+            <span><i class="lg lg-y"></i>노랑 = 안 가본 곳</span>
+            <span><i class="lg lg-b"></i>파랑 = 가본 곳</span>
+          </p>
+        </div>
+      </div>
+      <div class="natright">
+        <div class="searchwrap natsearch">
+          <input id="natSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="전국 관광지 이름으로 찾기 (예: 경복궁)" aria-label="관광지 이름 검색">
+          <button id="natSearchClear" class="clr" type="button" aria-label="검색어 지우기">✕</button>
+          <ul id="natSearchList" class="searchlist" hidden></ul>
+        </div>
+        <section class="gridsec" aria-label="광역단체 선택">
+          <div class="gridhead">
+            <h2>광역단체 17</h2>
+            <small>누르면 그 지역만 크게 봅니다</small>
+          </div>
+          <div id="sidoGrid" class="sidogrid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div id="natToast" class="nattoast" role="status" aria-live="polite" hidden></div>
+</section>
+
+<!-- ===== 광역단체 단독 화면(드릴다운) ===== -->
+<section id="view-sido" class="sidolayer" aria-label="광역단체 관광지">
+  <header class="sdhead">
+    <div class="sdtitle">
+      <h2 id="sdName">서울특별시</h2>
+      <p class="sdcount"><b id="sdVis">0</b> / <span id="sdTot">18</span>곳 · <em id="sdPct">0.0%</em></p>
+      <div class="sdbar" aria-hidden="true"><i id="sdBar"></i></div>
+    </div>
+    <button id="sdClose" class="donebtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span>완료 · 전국 지도로</span>
+    </button>
+  </header>
+  <div class="sdbody" id="sdBody">
+    <div class="sdinner">
+      <div class="sdmapbox" id="sdMapBox">
+        <canvas id="sdCanvas" aria-label="선택한 광역단체 지도 — 노란 점을 누르면 파란색(가본 곳)으로 바뀝니다"></canvas>
+        <div class="mapzoom" role="group" aria-label="지도 확대·축소">
+          <button id="sdZoomIn" type="button" aria-label="확대">+</button>
+          <button id="sdZoomOut" type="button" aria-label="축소">−</button>
+          <button id="sdZoomReset" class="reset" type="button" aria-label="이 지역 전체 보기">⌂</button>
+        </div>
+      </div>
+      <p class="legend">
+        <span><i class="lg lg-y"></i>노랑 = 안 가본 곳</span>
+        <span><i class="lg lg-b"></i>파랑 = 가본 곳</span>
+      </p>
+      <div class="sdctrl">
+        <div class="searchwrap">
+          <input id="sdSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이 지역 관광지·시·군·구 찾기" aria-label="이 지역 관광지 검색">
+          <button id="sdSearchClear" class="clr" type="button" aria-label="검색어 지우기">✕</button>
+        </div>
+        <div class="chiprow" id="sdFilterChips" role="group" aria-label="방문 여부 필터">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">전체 <span class="cn" id="cnAll">0</span></button>
+          <button class="chip" type="button" data-f="unvisited" aria-pressed="false"><i class="lg lg-y"></i>안 가본 곳 <span class="cn" id="cnOff">0</span></button>
+          <button class="chip" type="button" data-f="visited" aria-pressed="false"><i class="lg lg-b"></i>가본 곳 <span class="cn" id="cnOn">0</span></button>
+        </div>
+        <div class="sdselects">
+          <select id="sdGu" aria-label="시·군·구 선택"></select>
+          <select id="sdSort" aria-label="정렬">
+            <option value="default">기본순</option>
+            <option value="name">이름순</option>
+            <option value="gu">시·군·구별</option>
+          </select>
+        </div>
+      </div>
+      <p class="sdcountline" id="sdCountLine"></p>
+      <div id="sdGrid" class="spotgrid"></div>
+      <button id="sdMore" class="more" type="button" hidden></button>
+    </div>
+  </div>
+  <div id="sdSheet" class="sdsheet" hidden></div>
+</section>
+
+<!-- ===== 유저 랭킹 ===== -->
+<section id="view-rank" class="view" aria-label="유저 랭킹">
+  <div class="page">
+    <header class="phead">
+      <h2>유저 랭킹 <small>가본 곳을 많이 채운 순</small></h2>
+    </header>
+    <div id="lbMe"></div>
+    <section class="block">
+      <h3>유저 순위 <small>서버 연동 후 실시간</small></h3>
+      <div id="lbBoard" class="lbboard"></div>
+    </section>
+    <section class="block">
+      <h3>내 방문율 순위 <small>이 기기 기록 · 시·도별</small></h3>
+      <div id="lbSidoRank" class="sbs"></div>
+    </section>
+    <section class="block">
+      <h3>배지 · 레벨 <small>내 기록 기준</small></h3>
+      <div id="lbBadges" class="badgegrid"></div>
+    </section>
+    <p class="credit">유저 간 순위는 서버(예: Supabase·Firebase)를 연결하면 켜집니다. 지금은 이 기기의 기록만으로 <b>내 등급·배지·시·도별 방문율 순위</b>를 보여 주며, 다른 유저의 기록을 만들어 넣지 않습니다. 서버 연동 스키마와 방법은 <b>LEADERBOARD_GUIDE.md</b>와 <b>www/leaderboard-adapter.js</b>에 있습니다.</p>
+  </div>
+</section>
+
+<!-- ===== 내 순위 ===== -->
+<section id="view-me" class="view" aria-label="내 순위">
+  <div class="page">
+    <header class="phead">
+      <h2>내 기록 <small>내가 찍은 방문 기록</small></h2>
+    </header>
+    <div id="meHero"></div>
+    <section class="block">
+      <h3>시·도별 정복률 <small>방문수 순 · 누르면 그 지역만 보기</small></h3>
+      <div id="meSido" class="sbs"></div>
+    </section>
+    <section class="block">
+      <h3>가본 곳 <small>지역·이름 순 · 눌러서 지도에서 보기</small></h3>
+      <ol id="meVisited" class="cardlist"></ol>
+      <button id="meVisitedMore" class="more" type="button" hidden></button>
+    </section>
+    <section class="block">
+      <h3>아직 안 가본 추천 10 <small>전국 곳곳에서 · 눌러서 바로 가본 곳으로</small></h3>
+      <ol id="meRecs" class="cardlist"></ol>
+    </section>
+    <section class="block">
+      <h3>여행 통계 <small>가본 곳 기준</small></h3>
+      <div id="meStats" class="statgrid"></div>
+    </section>
+    <section class="infohome" aria-label="앱 정보">
+      <h3>방방곡곡 <small>버전 1.0.0</small></h3>
+      <p>한국관광공사 TourAPI 관광지 12,820곳을 노란 점(안 가본 곳)과 파란 점(가본 곳)으로 채우는 나만의 관광지 지도예요. 다녀온 곳 표시는 이 기기에만 저장됩니다.</p>
+      <div class="inforow">
+        <button class="btn" type="button" data-info-open>앱 정보 · 데이터 출처</button>
+        <a class="btn ghost" href="privacy.html">개인정보처리방침</a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ===== 앱 정보 · 데이터 출처 · 개인정보처리방침 ===== -->
+<div id="infoOver" class="infoover" hidden>
+  <div class="infoback" data-info-close></div>
+  <div class="infodlg" role="dialog" aria-modal="true" aria-labelledby="infoTitle" tabindex="-1">
+    <div class="infohead">
+      <div class="ibrand">
+        <img src="icons/icon-192.png" width="44" height="44" alt="">
+        <div>
+          <h2 id="infoTitle">방방곡곡</h2>
+          <small>버전 1.0.0 · 나만의 대한민국 관광지 지도</small>
+        </div>
+      </div>
+      <button id="infoClose" class="infoclose" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <section class="infosec">
+      <h3>이 앱은</h3>
+      <p>한국관광공사 <b>TourAPI(KorService2)</b>의 관광지 정보 <b>12,820곳</b>을 바탕으로, <b>안 가본 곳은 노란색</b>·<b>가본 곳은 파란색</b>으로 칠하며 전국 방방곡곡을 채워 가는 개인 여행 기록장입니다. 지역(광역단체 17)을 누르면 그 지역만 크게 보고, 관광지 칸을 눌러 다녀온 곳을 바로 표시할 수 있어요. 유저 간 순위(리더보드)는 서버를 연결하면 켜지며, 연결 전에는 기기 안 기록으로 내 등급·배지·방문율을 보여 줍니다.</p>
+    </section>
+
+    <section class="infosec">
+      <h3>데이터 출처</h3>
+      <div class="src">
+        <div class="pillrow"><span class="pill">관광지 정보 · 사진</span><span class="pill">이용허락범위 제한 없음</span></div>
+        <p><b>한국관광공사 TourAPI — 국문 관광정보 서비스_GW(KorService2)</b> · 공공데이터포털 <b>data.go.kr/data/15101578/openapi.do</b> · contentTypeId=12(관광지) · 수집 2026-12-29.</p>
+        <p>공공데이터포털에서 <b>이용허락범위 제한 없음</b>(상업적 이용·변경·재배포 가능)으로 개방된 OpenAPI 데이터입니다. 관광지의 이름·주소·전화·좌표(mapx/mapy)와 대표 사진(firstimage)을 정제해 사용했습니다. 좌표가 없거나 국내 범위를 벗어난 58곳은 지도에서 제외했습니다.</p>
+        <p><b>사진 저작권 표시</b> — TourAPI가 제공하는 사진에는 <b>cpyrhtDivCd</b>가 붙습니다. <b>Type1 = 공공누리 제1유형(출처표시)</b>, <b>Type3 = 공공누리 제3유형(출처표시 · 변경금지)</b>이며, 상세 화면에 출처(한국관광공사 TourAPI)와 유형을 표시하고 사진 원본 비율을 자르거나 변형하지 않고 그대로 보여 줍니다.</p>
+      </div>
+      <div class="src">
+        <div class="pillrow"><span class="pill">대한민국 지도 경계</span></div>
+        <p>통계청(KOSTAT) 시·도 경계를 바탕으로 공개된 GitHub <b>southkorea/southkorea-maps</b>의 시도 경계 데이터를 단순화해 사용했습니다. KOSTAT 경계는 통계지리정보서비스(SGIS) 안내에 따라 출처를 표시해 이용합니다.</p>
+      </div>
+      <div class="src">
+        <div class="pillrow"><span class="pill">좌표 · 외부 지도</span></div>
+        <p>지도의 모든 관광지 점은 TourAPI가 제공한 실제 위도·경도 좌표입니다. 'Google 지도' 버튼은 그 좌표로 Google 지도 검색을 여는 외부 링크이며 Google의 이용약관이 적용됩니다.</p>
+      </div>
+      <p class="note">이 앱은 한국관광공사·문화체육관광부·Google과 관련이 없는 개인 제작 앱이며, 어느 기관의 후원이나 보증을 받지 않습니다. 관광지 정보는 변경될 수 있으니 방문 전 공식 안내를 확인하세요.</p>
+    </section>
+
+    <section class="infosec">
+      <h3>개인정보</h3>
+      <p>회원가입·로그인·서버가 없습니다. <b>다녀온 곳 표시는 이 기기의 저장 공간(localStorage)에만</b> 저장되며 외부로 수집·전송하지 않습니다. 닉네임을 입력해도 이 기기에만 저장됩니다. 관광지 상세 화면을 열 때 사진은 한국관광공사 이미지 서버에서 불러옵니다. 위치·카메라·연락처 권한을 사용하지 않습니다. 유저 순위 서버는 아직 연결되어 있지 않습니다.</p>
+      <a class="infolinkbtn" href="privacy.html">개인정보처리방침 전문 보기 <span>›</span></a>
+    </section>
+    <p class="infofoot">© 2026 방방곡곡 · 문의: <a href="mailto:ptpower1@naver.com">ptpower1@naver.com</a></p>
+  </div>
+</div>
+
+<nav id="tabbar" aria-label="화면 전환">
+  <div class="tabinner">
+    <button type="button" data-tab="map" class="on" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span>지도</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+    <button type="button" data-tab="rank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span>유저 랭킹</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+    <button type="button" data-tab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/></svg>
+      <span>내 기록</span><span class="tabdot" aria-hidden="true"></span>
+    </button>
+  </div>
+</nav>
+
+<script src="spots.js"></script>
+<script src="korea-map.js"></script>
+<script src="leaderboard-adapter.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.KT, M = window.KOREA_MAP;
+  const META = D.meta || {};
+  const N = D.spots.length;
+  const SIDO = D.sido, GU = D.gu;
+  const SHORT = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  const PROV_ALIAS = { '강원특별자치도': '강원도', '전북특별자치도': '전라북도' };
+  // 전국 지도 집계 배지(라벨)가 놓일 쪽: -1 왼쪽, +1 오른쪽
+  const LABEL_SIDE = [-1, 1, 1, -1, -1, -1, 1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1];
+
+  const NAMES = new Array(N), SP_GU = new Array(N), SP_SIDO = new Array(N);
+  const LAT = new Float64Array(N), LON = new Float64Array(N);
+  const CID = new Array(N), ADDR = new Array(N), IMG = new Array(N), CPY = new Array(N), TEL = new Array(N);
+  const WX = new Float64Array(N), WY = new Float64Array(N);
+  const KX = Math.cos(36.4 * Math.PI / 180);
+  const SIDO_TOT = new Array(17).fill(0);
+  const SIDO_LIST = [];
+  for (let k = 0; k < 17; k++) SIDO_LIST.push([]);
+  for (let i = 0; i < N; i++) {
+    const s = D.spots[i];
+    NAMES[i] = s[0]; SP_GU[i] = s[1]; LAT[i] = s[2]; LON[i] = s[3];
+    CID[i] = s[4]; ADDR[i] = s[5]; IMG[i] = s[6]; CPY[i] = s[7]; TEL[i] = s[8];
+    SP_SIDO[i] = GU[s[1]][1];
+    WX[i] = s[3] * KX; WY[i] = -s[2];
+    SIDO_TOT[SP_SIDO[i]]++; SIDO_LIST[SP_SIDO[i]].push(i);
+  }
+
+  const $ = function (id) { return document.getElementById(id); };
+  const fmt = function (n) { return Math.round(n).toLocaleString('ko-KR'); };
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  const pct1 = function (v) { return (v * 100).toFixed(1); };
+  const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  const nowMs = function () { return (typeof performance !== 'undefined' ? performance.now() : Date.now()); };
+  function applyStaticLabels() {
+    const sub = $('natSub'); if (sub) sub.textContent = '한국관광공사 TourAPI 관광지 ' + fmt(N) + '곳';
+    const tot = $('natTot'); if (tot) tot.textContent = '/' + fmt(N);
+  }
+  function whereFull(i) { const g = GU[SP_GU[i]][0]; return SIDO[SP_SIDO[i]] + (g === SIDO[SP_SIDO[i]] ? '' : ' ' + g); }
+  function whereShort(i) { const g = GU[SP_GU[i]][0]; return SHORT[SP_SIDO[i]] + (g === SIDO[SP_SIDO[i]] ? '' : ' ' + g); }
+
+  /* ---------- 저장: 관광지별 개별 키 v_<id> (기존 기록 그대로) ---------- */
+  const visited = new Set();
+  try {
+    for (let i = 0; i < N; i++) { if (localStorage.getItem('v_' + i) === '1') visited.add(i); }
+  } catch (e) { /* 저장소를 쓸 수 없으면 빈 상태로 */ }
+  const sideVis = new Int16Array(17);
+  function recountSido() {
+    sideVis.fill(0);
+    for (const i of visited) sideVis[SP_SIDO[i]]++;
+  }
+  recountSido();
+
+  const TINT_STEPS = [['#DBEAFE', 0], ['#BFDBFE', 0.10], ['#93C5FD', 0.25], ['#60A5FA', 0.50], ['#3B82F6', 0.80]];
+  function tintFor(k) {
+    const v = sideVis[k];
+    if (!v) return null;
+    const r = v / SIDO_TOT[k];
+    let c = TINT_STEPS[0][0];
+    for (let j = 0; j < TINT_STEPS.length; j++) if (r >= TINT_STEPS[j][1]) c = TINT_STEPS[j][0];
+    return c;
+  }
+
+  /* ---------- 지도 경계 (월드 좌표: x = 경도·cos, y = -위도) ---------- */
+  const PROVS = [];
+  const PROV_BY_SIDO = new Array(17).fill(null);
+  const FRAMES = new Array(17).fill(null);
+  const NAT = { minx: Infinity, maxx: -Infinity, miny: Infinity, maxy: -Infinity };
+
+  function bboxPts(a) {
+    let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+    for (let j = 0; j < a.length; j++) {
+      const x = a[j][0], y = a[j][1];
+      if (x < minx) minx = x; if (x > maxx) maxx = x;
+      if (y < miny) miny = y; if (y > maxy) maxy = y;
+    }
+    return { minx: minx, maxx: maxx, miny: miny, maxy: maxy };
+  }
+  function boxGap(a, b) {
+    const dx = Math.max(b.minx - a.maxx, a.minx - b.maxx, 0);
+    const dy = Math.max(b.miny - a.maxy, a.miny - b.maxy, 0);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function ptGap(x, y, b) {
+    const dx = Math.max(b.minx - x, x - b.maxx, 0);
+    const dy = Math.max(b.miny - y, y - b.maxy, 0);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  (function buildProvs() {
+    for (let k = 0; k < M.provs.length; k++) {
+      const p = M.provs[k];
+      const rings = [];
+      for (let r = 0; r < p.r.length; r++) {
+        const f = p.r[r], a = [];
+        for (let j = 0; j < f.length; j += 2) a.push([f[j] * KX, -f[j + 1]]);
+        rings.push(a);
+      }
+      let mainIdx = 0;
+      for (let r = 1; r < rings.length; r++) if (rings[r].length > rings[mainIdx].length) mainIdx = r;
+      const ringBoxes = rings.map(bboxPts);
+      const path = new Path2D();
+      for (let r = 0; r < rings.length; r++) {
+        const a = rings[r];
+        for (let j = 0; j < a.length; j++) { if (j === 0) path.moveTo(a[j][0], a[j][1]); else path.lineTo(a[j][0], a[j][1]); }
+        path.closePath();
+      }
+      let sidoIdx = -1;
+      for (let s = 0; s < SIDO.length; s++) { const want = PROV_ALIAS[SIDO[s]] || SIDO[s]; if (want === p.n) { sidoIdx = s; break; } }
+
+      // 단독 화면 확대 범위: 본토(가장 큰 링) + 가까운 섬 + 가까운 관광지 (멀리 떨어진 섬·독도는 제외)
+      const mb = ringBoxes[mainIdx];
+      const box = { minx: mb.minx, maxx: mb.maxx, miny: mb.miny, maxy: mb.maxy };
+      const md = Math.max(box.maxx - box.minx, box.maxy - box.miny);
+      for (let pass = 0; pass < 6; pass++) {
+        let grew = false;
+        for (let r = 0; r < rings.length; r++) {
+          if (r === mainIdx) continue;
+          if (boxGap(ringBoxes[r], box) <= 0.12 * md) {
+            const rb = ringBoxes[r];
+            if (rb.minx < box.minx) box.minx = rb.minx;
+            if (rb.maxx > box.maxx) box.maxx = rb.maxx;
+            if (rb.miny < box.miny) box.miny = rb.miny;
+            if (rb.maxy > box.maxy) box.maxy = rb.maxy;
+            grew = true;
+          }
+        }
+        if (!grew) break;
+      }
+      if (sidoIdx >= 0) {
+        const md2 = Math.max(box.maxx - box.minx, box.maxy - box.miny);
+        for (let j = 0; j < SIDO_LIST[sidoIdx].length; j++) {
+          const i = SIDO_LIST[sidoIdx][j];
+          if (ptGap(WX[i], WY[i], box) <= 0.30 * md2) {
+            if (WX[i] < box.minx) box.minx = WX[i];
+            if (WX[i] > box.maxx) box.maxx = WX[i];
+            if (WY[i] < box.miny) box.miny = WY[i];
+            if (WY[i] > box.maxy) box.maxy = WY[i];
+          }
+        }
+      }
+      // 전체 외곽(히트 테스트용)
+      const full = { minx: Infinity, maxx: -Infinity, miny: Infinity, maxy: -Infinity };
+      for (let r = 0; r < ringBoxes.length; r++) {
+        const rb = ringBoxes[r];
+        if (rb.minx < full.minx) full.minx = rb.minx; if (rb.maxx > full.maxx) full.maxx = rb.maxx;
+        if (rb.miny < full.miny) full.miny = rb.miny; if (rb.maxy > full.maxy) full.maxy = rb.maxy;
+      }
+      // 라벨 기준점: 본토 링의 면적 중심
+      const mr = rings[mainIdx];
+      let A = 0, cx = 0, cy = 0;
+      for (let j = 0; j < mr.length; j++) {
+        const x0 = mr[j][0], y0 = mr[j][1], x1 = mr[(j + 1) % mr.length][0], y1 = mr[(j + 1) % mr.length][1];
+        const cr = x0 * y1 - x1 * y0; A += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr;
+      }
+      if (Math.abs(A) < 1e-9) { cx = (mb.minx + mb.maxx) / 2; cy = (mb.miny + mb.maxy) / 2; }
+      else { A /= 2; cx /= (6 * A); cy /= (6 * A); }
+      const prov = { name: p.n, sido: sidoIdx, rings: rings, ringBoxes: ringBoxes, path: path, mainBox: mb, full: full, frame: box, centX: cx, centY: cy };
+      PROVS.push(prov);
+      if (sidoIdx >= 0) { PROV_BY_SIDO[sidoIdx] = prov; FRAMES[sidoIdx] = box; }
+    }
+    for (let k = 0; k < 17; k++) {
+      const f = FRAMES[k]; if (!f) continue;
+      if (f.minx < NAT.minx) NAT.minx = f.minx; if (f.maxx > NAT.maxx) NAT.maxx = f.maxx;
+      if (f.miny < NAT.miny) NAT.miny = f.miny; if (f.maxy > NAT.maxy) NAT.maxy = f.maxy;
+    }
+  })();
+  const NAT_W = NAT.maxx - NAT.minx, NAT_H = NAT.maxy - NAT.miny;
+  const NAT_CX = (NAT.minx + NAT.maxx) / 2, NAT_CY = (NAT.miny + NAT.maxy) / 2;
+
+  /* ---------- 색 ---------- */
+  const C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = function (k) { return cs.getPropertyValue(k).trim() || '#888888'; };
+    C.sea1 = g('--sea1'); C.sea2 = g('--sea2'); C.coast = g('--sea-ink'); C.leader = g('--leader');
+    C.land = '#FFFFFF'; C.spot = '#FFD400'; C.spotEdge = '#854D0E'; C.visit = '#1D4ED8'; C.visitEdge = '#FFFFFF';
+  }
+
+  function pointInRing(a, x, y) {
+    let inside = false;
+    for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
+      const xi = a[i][0], yi = a[i][1], xj = a[j][0], yj = a[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* =====================================================================
+     전국 지도
+     ===================================================================== */
+  const nat = {
+    cvs: $('mapCanvas'), ctx: null, W: 0, H: 0, dpr: 1,
+    fit: 1, ax: 0, ay: 0,
+    view: { cx: NAT_CX, cy: NAT_CY, zf: 1 },
+    anim: null, flash: null
+  };
+  nat.ctx = nat.cvs.getContext('2d');
+
+  function natResize() {
+    const r = nat.cvs.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const w = Math.round(r.width), h = Math.round(r.height);
+    nat.W = w; nat.H = h;
+    nat.dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 3);
+    nat.cvs.width = Math.round(w * nat.dpr); nat.cvs.height = Math.round(h * nat.dpr);
+    const pad = 10;
+    nat.fit = Math.min((w - pad * 2) / NAT_W, (h - pad * 2) / NAT_H);
+    nat.ax = w / 2; nat.ay = h / 2;
+    natClamp();
+    return true;
+  }
+  function natScale() { return nat.fit * nat.view.zf; }
+  function natClamp() {
+    const m = 0.2;
+    nat.view.cx = clamp(nat.view.cx, NAT.minx - NAT_W * m, NAT.maxx + NAT_W * m);
+    nat.view.cy = clamp(nat.view.cy, NAT.miny - NAT_H * m, NAT.maxy + NAT_H * m);
+    nat.view.zf = clamp(nat.view.zf, 1, 12);
+  }
+  function natAnimateTo(t, ms) {
+    nat.anim = { from: { cx: nat.view.cx, cy: nat.view.cy, zf: nat.view.zf }, to: t, t0: nowMs(), ms: ms || 300 };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(natStep);
+  }
+  function natStep(now) {
+    const a = nat.anim; if (!a) return;
+    const p = Math.min(1, (now - a.t0) / a.ms), e = 1 - Math.pow(1 - p, 3);
+    nat.view.cx = a.from.cx + (a.to.cx - a.from.cx) * e;
+    nat.view.cy = a.from.cy + (a.to.cy - a.from.cy) * e;
+    nat.view.zf = a.from.zf + (a.to.zf - a.from.zf) * e;
+    drawNat();
+    if (p < 1) requestAnimationFrame(natStep); else nat.anim = null;
+  }
+  function natFitReset(instant) {
+    const t = { cx: NAT_CX, cy: NAT_CY, zf: 1 };
+    if (instant) { nat.view.cx = t.cx; nat.view.cy = t.cy; nat.view.zf = 1; nat.anim = null; }
+    else natAnimateTo(t, 300);
+  }
+  function natToScreen(wx, wy) {
+    const s = natScale();
+    return { x: nat.ax + (wx - nat.view.cx) * s, y: nat.ay + (wy - nat.view.cy) * s };
+  }
+
+  function drawNat() {
+    if (!nat.W || !nat.H) return;
+    const ctx = nat.ctx, W = nat.W, H = nat.H, dpr = nat.dpr;
+    const s = natScale(), tx = nat.ax - nat.view.cx * s, ty = nat.ay - nat.view.cy * s;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 바다
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, C.sea1); g.addColorStop(1, C.sea2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // 땅 — 순백색, 방문 비율이 있으면 파란 단계로
+    ctx.save();
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (let q = 0; q < PROVS.length; q++) {
+      const p = PROVS[q];
+      const tint = p.sido >= 0 ? tintFor(p.sido) : null;
+      ctx.fillStyle = tint || C.land;
+      ctx.fill(p.path);
+    }
+    ctx.strokeStyle = C.coast; ctx.lineWidth = 1.15 / s;
+    for (let q = 0; q < PROVS.length; q++) ctx.stroke(PROVS[q].path);
+    ctx.restore();
+
+    // 관광지 점
+    const zf = nat.view.zf, l2 = Math.max(0, Math.log2(zf));
+    const rU = Math.min(4.4, 0.62 + l2 * 1.3);
+    const rV = Math.min(7.2, 2.1 + l2 * 1.2);
+    const pad = 14;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rU, y); ctx.arc(x, y, rU, 0, 6.2832);
+    }
+    ctx.fillStyle = C.spot; ctx.fill();
+    if (zf >= 1.5) { ctx.lineWidth = 0.7; ctx.strokeStyle = C.spotEdge; ctx.stroke(); }
+
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (!visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rV + 1.2, y); ctx.arc(x, y, rV + 1.2, 0, 6.2832);
+    }
+    ctx.fillStyle = C.visitEdge; ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (!visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rV, y); ctx.arc(x, y, rV, 0, 6.2832);
+    }
+    ctx.fillStyle = C.visit; ctx.fill();
+
+    // 방금 닫은 광역단체 파란 테두리 하이라이트
+    if (nat.flash) {
+      const t = nowMs();
+      if (t > nat.flash.until) nat.flash = null;
+      else {
+        const prov = PROV_BY_SIDO[nat.flash.k];
+        const left = clamp((nat.flash.until - t) / nat.flash.dur, 0, 1);
+        const puls = 0.55 + 0.45 * Math.sin(t / 150);
+        if (prov) {
+          ctx.save();
+          ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#1D4ED8';
+          ctx.globalAlpha = 0.30 * puls * Math.min(1, left * 3); ctx.lineWidth = 9 / s; ctx.stroke(prov.path);
+          ctx.globalAlpha = Math.min(1, 0.35 + left * 0.65); ctx.lineWidth = 2.8 / s; ctx.stroke(prov.path);
+          ctx.restore();
+        }
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { drawNat(); });
+      }
+    }
+
+    // 광역단체 집계 배지
+    if (zf <= 2.1) drawNatLabels(ctx, s, tx, ty, W, H);
+  }
+
+  function drawNatLabels(ctx, s, tx, ty, W, H) {
+    const fName = "700 11.5px Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif";
+    const fNum = "600 14.5px 'Barlow Condensed', Pretendard, sans-serif";
+    const items = [];
+    for (let k = 0; k < 17; k++) {
+      const p = PROV_BY_SIDO[k]; if (!p) continue;
+      const ax = p.centX * s + tx, ay = p.centY * s + ty;
+      if (ax < -30 || ax > W + 30 || ay < -30 || ay > H + 30) continue;
+      const v = sideVis[k];
+      const num = v + '/' + SIDO_TOT[k];
+      ctx.font = fName; const nw = ctx.measureText(SHORT[k]).width;
+      ctx.font = fNum; const tw = ctx.measureText(num).width;
+      const w = Math.ceil(nw + 4 + tw) + 14, h = 22;
+      const side = LABEL_SIDE[k];
+      let x = side < 0 ? ax - 11 - w : ax + 11;
+      let y = ay - h / 2;
+      x = clamp(x, 3, Math.max(3, W - 3 - w));
+      y = clamp(y, 3, Math.max(3, H - 3 - h));
+      items.push({ k: k, ax: ax, ay: ay, num: num, nw: nw, w: w, h: h, x: x, y: y, side: side, on: v > 0 });
+    }
+    // 확대·축소 버튼 자리(오른쪽 위)는 비워 둔다
+    const obs = { x: W - 54, y: 6, w: 48, h: 152 };
+    for (let it = 0; it < 100; it++) {
+      let moved = false;
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i];
+        if (a.x < obs.x + obs.w + 2 && a.x + a.w > obs.x - 2 && a.y < obs.y + obs.h + 2 && a.y + a.h > obs.y - 2) {
+          const nx = obs.x - 4 - a.w;
+          if (nx >= 3) { a.x = nx; moved = true; }
+        }
+      }
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j], pad = 3;
+          if (a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad) {
+            const need = Math.min(a.y + a.h + pad - b.y, b.y + b.h + pad - a.y);
+            if (need <= 0) continue;
+            let up = a, dn = b;
+            if (a.y + a.h / 2 > b.y + b.h / 2) { up = b; dn = a; }
+            let upY = up.y - need / 2, dnY = dn.y + need / 2;
+            if (upY < 3) { const d = 3 - upY; upY = 3; dnY += d; }
+            if (dnY + dn.h > H - 3) {
+              const d = dnY + dn.h - (H - 3);
+              dnY = H - 3 - dn.h;
+              upY = Math.max(3, upY - d);
+            }
+            up.y = upY; dn.y = dnY; moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    // 지시선
+    ctx.lineCap = 'round';
+    for (let i = 0; i < items.length; i++) {
+      const t = items[i];
+      const ex = t.side < 0 ? t.x + t.w : t.x, ey = t.y + t.h / 2;
+      ctx.strokeStyle = C.leader; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(t.ax, t.ay); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = t.on ? '#2563EB' : C.leader;
+      ctx.beginPath(); ctx.arc(t.ax, t.ay, 2.2, 0, 6.2832); ctx.fill();
+    }
+    // 배지
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < items.length; i++) {
+      const t = items[i];
+      roundRectPath(ctx, t.x, t.y, t.w, t.h, 8);
+      if (t.on) {
+        ctx.fillStyle = '#2563EB'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.88)'; ctx.lineWidth = 1.2; ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,.97)'; ctx.fill();
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.font = fName; ctx.fillStyle = t.on ? '#FFFFFF' : '#334155';
+      ctx.fillText(SHORT[t.k], t.x + 7, t.y + t.h / 2 + 0.5);
+      ctx.font = fNum; ctx.fillStyle = t.on ? '#FFFFFF' : '#1E3A8A';
+      ctx.fillText(t.num, t.x + 7 + t.nw + 4, t.y + t.h / 2 + 1);
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  /* ---------- 전국 지도 조작 ---------- */
+  const nPtrs = new Map();
+  let nGesture = null;
+  function natLocal(e) { const r = nat.cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function natZoomAt(x, y, factor) {
+    nat.anim = null;
+    const s0 = natScale();
+    const zf = clamp(nat.view.zf * factor, 1, 12);
+    const s1 = nat.fit * zf;
+    const wxp = (x - (nat.ax - nat.view.cx * s0)) / s0;
+    const wyp = (y - (nat.ay - nat.view.cy * s0)) / s0;
+    nat.view.zf = zf;
+    nat.view.cx = wxp - (x - nat.ax) / s1;
+    nat.view.cy = wyp - (y - nat.ay) / s1;
+    natClamp(); drawNat();
+  }
+  function natPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { nat.cvs.setPointerCapture(e.pointerId); } catch (err) {}
+    nat.anim = null;
+    const p = natLocal(e);
+    nPtrs.set(e.pointerId, p);
+    if (nPtrs.size === 1) {
+      nGesture = { type: 'pan', x0: p.x, y0: p.y, cx0: nat.view.cx, cy0: nat.view.cy, moved: false, t0: Date.now() };
+    } else if (nPtrs.size === 2) {
+      const arr = []; nPtrs.forEach(function (v) { arr.push(v); });
+      const a = arr[0], b = arr[1];
+      nGesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zf0: nat.view.zf, cx0: nat.view.cx, cy0: nat.view.cy };
+    }
+  }
+  function natPointerMove(e) {
+    if (!nPtrs.has(e.pointerId)) return;
+    const p = natLocal(e);
+    nPtrs.set(e.pointerId, p);
+    if (!nGesture) return;
+    const s = natScale();
+    if (nGesture.type === 'pan' && nPtrs.size === 1) {
+      const dx = p.x - nGesture.x0, dy = p.y - nGesture.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) nGesture.moved = true;
+      if (nGesture.moved) {
+        nat.view.cx = nGesture.cx0 - dx / s; nat.view.cy = nGesture.cy0 - dy / s;
+        natClamp(); drawNat();
+      }
+    } else if (nGesture.type === 'pinch' && nPtrs.size >= 2) {
+      const arr = []; nPtrs.forEach(function (v) { arr.push(v); });
+      const a = arr[0], b = arr[1];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const zf = clamp(nGesture.zf0 * d / nGesture.d0, 1, 12);
+      const s0 = nat.fit * nGesture.zf0, s1 = nat.fit * zf;
+      const wxp = (nGesture.mx - (nat.ax - nGesture.cx0 * s0)) / s0;
+      const wyp = (nGesture.my - (nat.ay - nGesture.cy0 * s0)) / s0;
+      nat.view.zf = zf;
+      nat.view.cx = wxp - (mx - nat.ax) / s1;
+      nat.view.cy = wyp - (my - nat.ay) / s1;
+      natClamp(); drawNat();
+    }
+  }
+  function natPointerUp(e) {
+    if (!nPtrs.has(e.pointerId)) return;
+    const p = nPtrs.get(e.pointerId);
+    nPtrs.delete(e.pointerId);
+    if (nGesture && nGesture.type === 'pan' && nPtrs.size === 0) {
+      const dt = Date.now() - nGesture.t0;
+      if (!nGesture.moved && dt < 700) natTap(p.x, p.y);
+      nGesture = null;
+    } else if (nGesture && nGesture.type === 'pinch' && nPtrs.size < 2) {
+      if (nPtrs.size === 1) {
+        let q = null; nPtrs.forEach(function (v) { q = v; });
+        nGesture = { type: 'pan', x0: q.x, y0: q.y, cx0: nat.view.cx, cy0: nat.view.cy, moved: true, t0: Date.now() };
+      } else nGesture = null;
+    }
+  }
+  function natProvAt(x, y) {
+    const s = natScale(), tx = nat.ax - nat.view.cx * s, ty = nat.ay - nat.view.cy * s;
+    const wx = (x - tx) / s, wy = (y - ty) / s;
+    for (let q = 0; q < PROVS.length; q++) {
+      const p = PROVS[q];
+      if (p.sido < 0) continue;
+      const fb = p.full;
+      if (wx < fb.minx - 0.01 || wx > fb.maxx + 0.01 || wy < fb.miny - 0.01 || wy > fb.maxy + 0.01) continue;
+      let inside = false;
+      for (let r = 0; r < p.rings.length; r++) {
+        const rb = p.ringBoxes[r];
+        if (wx < rb.minx || wx > rb.maxx || wy < rb.miny || wy > rb.maxy) continue;
+        if (pointInRing(p.rings[r], wx, wy)) inside = !inside;
+      }
+      if (inside) return p.sido;
+    }
+    // 작은 광역단체(세종·대전·광주 등)는 중심에서 가까우면 그 지역으로
+    let best = -1, bd = 16 / s;
+    for (let k = 0; k < 17; k++) {
+      const p = PROV_BY_SIDO[k]; if (!p) continue;
+      const d = Math.hypot(wx - p.centX, wy - p.centY);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  }
+  function natTap(x, y) {
+    const k = natProvAt(x, y);
+    if (k >= 0) openSido(k);
+  }
+
+  /* ---------- 전국 화면 렌더 ---------- */
+  function renderNatHead() {
+    const v = visited.size;
+    $('natVis').textContent = fmt(v);
+    const np = N ? v / N * 100 : 0;
+    $('natPct').textContent = (np > 0 && np < 0.1 ? np.toFixed(2) : np.toFixed(1)) + '%';
+    $('natBar').style.width = (N ? (v / N * 100) : 0).toFixed(2) + '%';
+  }
+  function renderProvGrid() {
+    const el = $('sidoGrid'); if (!el) return;
+    let h = '';
+    for (let k = 0; k < 17; k++) {
+      const tot = SIDO_TOT[k], v = sideVis[k], p = tot ? v / tot : 0;
+      const tint = tintFor(k);
+      const flash = nat.flash && nat.flash.k === k ? ' flash' : '';
+      h += '<button class="provcell ' + (v > 0 ? 'has' : 'zero') + flash + '" type="button" data-sido="' + k + '"' +
+        (tint ? ' style="--tint:' + tint + '"' : '') +
+        ' aria-label="' + esc(SIDO[k]) + ' ' + tot + '곳 중 ' + v + '곳 방문, ' + pct1(p) + '%, 눌러서 이 지역만 크게 보기">' +
+        '<span class="pc-line">' + (v > 0 ? '' : '<span class="pc-dot" aria-hidden="true"></span>') +
+        '<b class="pc-name">' + SHORT[k] + '</b><span class="pc-count">' + v + '/' + tot + '</span></span>' +
+        '<span class="pc-bar" aria-hidden="true"><i style="width:' + pct1(p) + '%"></i></span>' +
+        '</button>';
+    }
+    el.innerHTML = h;
+  }
+  function renderNatAll() {
+    renderNatHead(); renderProvGrid(); drawNat();
+  }
+
+  let toastTimer = null;
+  function showNatToast(k, added, removed) {
+    const el = $('natToast');
+    const tot = SIDO_TOT[k], v = sideVis[k], p = tot ? v / tot : 0;
+    let delta;
+    if (added > 0 && removed > 0) delta = '+' + added + '곳 추가 · ' + removed + '곳 해제';
+    else if (added > 0) delta = '+' + added + '곳 추가';
+    else if (removed > 0) delta = removed + '곳 해제';
+    else delta = '변경 없음';
+    el.innerHTML = '<span class="nt-check" aria-hidden="true">✓</span>' +
+      '<span class="nt-body"><b>' + SHORT[k] + ' 집계 완료</b>' +
+      '<span>' + v + '/' + tot + '곳 (' + pct1(p) + '%) · ' + delta + '</span></span>';
+    el.hidden = false;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); el.hidden = true; }, 5200);
+  }
+
+  /* =====================================================================
+     광역단체 단독 화면 (드릴다운)
+     ===================================================================== */
+  const sd = {
+    cur: -1, q: '', filter: 'all', sort: 'default', gu: -1, sel: -1, sheetOpen: false, limit: 60,
+    before: null,
+    cvs: $('sdCanvas'), ctx: null, W: 0, H: 0, dpr: 1,
+    fit: 1, ax: 0, ay: 0, frame: null, cx0: 0, cy0: 0,
+    view: { cx: 0, cy: 0, zf: 1 }, anim: null, pulse: null
+  };
+  sd.ctx = sd.cvs.getContext('2d');
+
+  function sdResize(resetView) {
+    if (sd.cur < 0) return;
+    const r = sd.cvs.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    sd.W = Math.round(r.width); sd.H = Math.round(r.height);
+    sd.dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 3);
+    sd.cvs.width = Math.round(sd.W * sd.dpr); sd.cvs.height = Math.round(sd.H * sd.dpr);
+    const f = sd.frame = FRAMES[sd.cur];
+    const padT = 16, padB = 16, padL = 16, padR = 56; // 오른쪽 위 확대 버튼 자리는 비워 둔다
+    sd.fit = Math.min((sd.W - padL - padR) / (f.maxx - f.minx), (sd.H - padT - padB) / (f.maxy - f.miny));
+    sd.ax = padL + (sd.W - padL - padR) / 2; sd.ay = sd.H / 2;
+    sd.cx0 = (f.minx + f.maxx) / 2; sd.cy0 = (f.miny + f.maxy) / 2;
+    if (resetView) { sd.view.cx = sd.cx0; sd.view.cy = sd.cy0; sd.view.zf = 1; sd.anim = null; }
+    sdClamp();
+  }
+  function sdScale() { return sd.fit * sd.view.zf; }
+  function sdClamp() {
+    const f = sd.frame; if (!f) return;
+    const w = f.maxx - f.minx, h = f.maxy - f.miny, m = 0.25;
+    sd.view.cx = clamp(sd.view.cx, f.minx - w * m, f.maxx + w * m);
+    sd.view.cy = clamp(sd.view.cy, f.miny - h * m, f.maxy + h * m);
+    sd.view.zf = clamp(sd.view.zf, 1, 14);
+  }
+  function sdAnimateTo(t, ms) {
+    sd.anim = { from: { cx: sd.view.cx, cy: sd.view.cy, zf: sd.view.zf }, to: t, t0: nowMs(), ms: ms || 300 };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(sdStep);
+  }
+  function sdStep(now) {
+    const a = sd.anim; if (!a) return;
+    const p = Math.min(1, (now - a.t0) / a.ms), e = 1 - Math.pow(1 - p, 3);
+    sd.view.cx = a.from.cx + (a.to.cx - a.from.cx) * e;
+    sd.view.cy = a.from.cy + (a.to.cy - a.from.cy) * e;
+    sd.view.zf = a.from.zf + (a.to.zf - a.from.zf) * e;
+    drawSd();
+    if (p < 1) requestAnimationFrame(sdStep); else sd.anim = null;
+  }
+  function sdFitReset(instant) {
+    const t = { cx: sd.cx0, cy: sd.cy0, zf: 1 };
+    if (instant) { sd.view.cx = t.cx; sd.view.cy = t.cy; sd.view.zf = 1; sd.anim = null; }
+    else sdAnimateTo(t, 300);
+  }
+  function sdToScreen(wx, wy) {
+    const s = sdScale();
+    return { x: sd.ax + (wx - sd.view.cx) * s, y: sd.ay + (wy - sd.view.cy) * s };
+  }
+
+  function drawSd() {
+    if (sd.cur < 0 || !sd.W || !sd.H) return;
+    const ctx = sd.ctx, W = sd.W, H = sd.H, dpr = sd.dpr;
+    const prov = PROV_BY_SIDO[sd.cur];
+    const s = sdScale(), tx = sd.ax - sd.view.cx * s, ty = sd.ay - sd.view.cy * s;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, C.sea1); g.addColorStop(1, C.sea2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // 그 광역단체만 — 흰 땅 + 진한 경계
+    ctx.save();
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.fillStyle = C.land; ctx.fill(prov.path);
+    ctx.strokeStyle = C.coast; ctx.lineWidth = 1.3 / s; ctx.stroke(prov.path);
+    ctx.restore();
+
+    const zf = sd.view.zf, l2 = Math.max(0, Math.log2(zf));
+    const rU = clamp(2.15 + l2 * 1.15, 1.9, 7.0);
+    const rV = clamp(3.05 + l2 * 1.15, 2.7, 8.0);
+    const list = SIDO_LIST[sd.cur];
+    const pad = 16;
+    // 미방문 노란 점
+    ctx.beginPath();
+    for (let j = 0; j < list.length; j++) {
+      const i = list[j]; if (visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rU, y); ctx.arc(x, y, rU, 0, 6.2832);
+    }
+    ctx.fillStyle = C.spot; ctx.fill();
+    ctx.lineWidth = 1.0; ctx.strokeStyle = C.spotEdge; ctx.stroke();
+    // 가본 곳 파란 점 (흰 테두리)
+    ctx.beginPath();
+    for (let j = 0; j < list.length; j++) {
+      const i = list[j]; if (!visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rV + 1.2, y); ctx.arc(x, y, rV + 1.2, 0, 6.2832);
+    }
+    ctx.fillStyle = C.visitEdge; ctx.fill();
+    ctx.beginPath();
+    for (let j = 0; j < list.length; j++) {
+      const i = list[j]; if (!visited.has(i)) continue;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      ctx.moveTo(x + rV, y); ctx.arc(x, y, rV, 0, 6.2832);
+    }
+    ctx.fillStyle = C.visit; ctx.fill();
+
+    // 선택한 관광지 표시
+    if (sd.sel >= 0 && SP_SIDO[sd.sel] === sd.cur) {
+      const i = sd.sel;
+      const x = WX[i] * s + tx, y = WY[i] * s + ty;
+      const rr = (visited.has(i) ? rV : rU) + 6.5;
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832); ctx.lineWidth = 2.8; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832); ctx.lineWidth = 1.8; ctx.strokeStyle = '#0F172A'; ctx.stroke();
+    }
+
+    // 방금 찍은 점 파동
+    if (sd.pulse) {
+      const now = nowMs();
+      const p = (now - sd.pulse.t0) / 680;
+      if (p >= 1) sd.pulse = null;
+      else {
+        const i = sd.pulse.i;
+        const x = WX[i] * s + tx, y = WY[i] * s + ty;
+        const rr = (visited.has(i) ? rV : rU) + 3 + p * 26;
+        ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832);
+        ctx.lineWidth = 3 * (1 - p) + 0.6;
+        ctx.strokeStyle = sd.pulse.on ? '#2563EB' : '#B45309';
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { drawSd(); });
+      }
+    }
+  }
+
+  function sdLocal(e) { const r = sd.cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function sdZoomAt(x, y, factor) {
+    sd.anim = null;
+    const s0 = sdScale();
+    const zf = clamp(sd.view.zf * factor, 1, 14);
+    const s1 = sd.fit * zf;
+    const wxp = (x - (sd.ax - sd.view.cx * s0)) / s0;
+    const wyp = (y - (sd.ay - sd.view.cy * s0)) / s0;
+    sd.view.zf = zf;
+    sd.view.cx = wxp - (x - sd.ax) / s1;
+    sd.view.cy = wyp - (y - sd.ay) / s1;
+    sdClamp(); drawSd();
+  }
+  function sdHitTest(x, y) {
+    if (sd.cur < 0) return -1;
+    const s = sdScale(), tx = sd.ax - sd.view.cx * s, ty = sd.ay - sd.view.cy * s;
+    const list = SIDO_LIST[sd.cur];
+    let best = -1, bd = Infinity;
+    const thr = 17;
+    for (let j = 0; j < list.length; j++) {
+      const i = list[j];
+      const dx = WX[i] * s + tx - x, dy = WY[i] * s + ty - y;
+      const d = dx * dx + dy * dy;
+      if (d < bd && d <= thr * thr) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function sdTap(x, y) {
+    const hit = sdHitTest(x, y);
+    if (hit >= 0) {
+      sd.sel = hit; sd.sheetOpen = true;
+      toggleVisit(hit);
+    }
+  }
+  const sPtrs = new Map();
+  let sGesture = null;
+  function sdPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { sd.cvs.setPointerCapture(e.pointerId); } catch (err) {}
+    sd.anim = null;
+    const p = sdLocal(e);
+    sPtrs.set(e.pointerId, p);
+    if (sPtrs.size === 1) {
+      sGesture = { type: 'pan', x0: p.x, y0: p.y, cx0: sd.view.cx, cy0: sd.view.cy, moved: false, t0: Date.now() };
+    } else if (sPtrs.size === 2) {
+      const arr = []; sPtrs.forEach(function (v) { arr.push(v); });
+      const a = arr[0], b = arr[1];
+      sGesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zf0: sd.view.zf, cx0: sd.view.cx, cy0: sd.view.cy };
+    }
+  }
+  function sdPointerMove(e) {
+    if (!sPtrs.has(e.pointerId)) return;
+    const p = sdLocal(e);
+    sPtrs.set(e.pointerId, p);
+    if (!sGesture) return;
+    const s = sdScale();
+    if (sGesture.type === 'pan' && sPtrs.size === 1) {
+      const dx = p.x - sGesture.x0, dy = p.y - sGesture.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) sGesture.moved = true;
+      if (sGesture.moved) {
+        sd.view.cx = sGesture.cx0 - dx / s; sd.view.cy = sGesture.cy0 - dy / s;
+        sdClamp(); drawSd();
+      }
+    } else if (sGesture.type === 'pinch' && sPtrs.size >= 2) {
+      const arr = []; sPtrs.forEach(function (v) { arr.push(v); });
+      const a = arr[0], b = arr[1];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const zf = clamp(sGesture.zf0 * d / sGesture.d0, 1, 14);
+      const s0 = sd.fit * sGesture.zf0, s1 = sd.fit * zf;
+      const wxp = (sGesture.mx - (sd.ax - sGesture.cx0 * s0)) / s0;
+      const wyp = (sGesture.my - (sd.ay - sGesture.cy0 * s0)) / s0;
+      sd.view.zf = zf;
+      sd.view.cx = wxp - (mx - sd.ax) / s1;
+      sd.view.cy = wyp - (my - sd.ay) / s1;
+      sdClamp(); drawSd();
+    }
+  }
+  function sdPointerUp(e) {
+    if (!sPtrs.has(e.pointerId)) return;
+    const p = sPtrs.get(e.pointerId);
+    sPtrs.delete(e.pointerId);
+    if (sGesture && sGesture.type === 'pan' && sPtrs.size === 0) {
+      const dt = Date.now() - sGesture.t0;
+      if (!sGesture.moved && dt < 700) sdTap(p.x, p.y);
+      sGesture = null;
+    } else if (sGesture && sGesture.type === 'pinch' && sPtrs.size < 2) {
+      if (sPtrs.size === 1) {
+        let q = null; sPtrs.forEach(function (v) { q = v; });
+        sGesture = { type: 'pan', x0: q.x, y0: q.y, cx0: sd.view.cx, cy0: sd.view.cy, moved: true, t0: Date.now() };
+      } else sGesture = null;
+    }
+  }
+
+  /* ---------- 드릴다운 렌더 ---------- */
+  function renderSidoHead() {
+    if (sd.cur < 0) return;
+    const k = sd.cur, tot = SIDO_TOT[k], v = sideVis[k], p = tot ? v / tot : 0;
+    $('sdName').textContent = SIDO[k];
+    $('sdVis').textContent = v;
+    $('sdTot').textContent = tot;
+    $('sdPct').textContent = pct1(p) + '%';
+    $('sdBar').style.width = (p * 100).toFixed(1) + '%';
+  }
+  function buildSidoGu() {
+    const k = sd.cur, sel = $('sdGu');
+    const counts = new Map();
+    for (let j = 0; j < SIDO_LIST[k].length; j++) { const g = SP_GU[SIDO_LIST[k][j]]; counts.set(g, (counts.get(g) || 0) + 1); }
+    const arr = Array.from(counts.keys()).sort(function (a, b) { return counts.get(b) - counts.get(a) || GU[a][0].localeCompare(GU[b][0], 'ko'); });
+    let h = '<option value="-1">시·군·구 전체</option>';
+    for (let j = 0; j < arr.length; j++) h += '<option value="' + arr[j] + '">' + esc(GU[arr[j]][0]) + ' (' + counts.get(arr[j]) + ')</option>';
+    sel.innerHTML = h; sel.value = '-1';
+  }
+  function sidenCounts() {
+    let all = 0, on = 0;
+    const k = sd.cur, q = sd.q.trim().toLowerCase(), gu = sd.gu;
+    for (let j = 0; j < SIDO_LIST[k].length; j++) {
+      const i = SIDO_LIST[k][j];
+      if (gu >= 0 && SP_GU[i] !== gu) continue;
+      if (q && (NAMES[i] + ' ' + GU[SP_GU[i]][0]).toLowerCase().indexOf(q) < 0) continue;
+      all++; if (visited.has(i)) on++;
+    }
+    return { all: all, on: on, off: all - on };
+  }
+  function renderSidoChips() {
+    const c = sidenCounts();
+    $('cnAll').textContent = c.all; $('cnOff').textContent = c.off; $('cnOn').textContent = c.on;
+    const btns = document.querySelectorAll('#sdFilterChips .chip');
+    for (let j = 0; j < btns.length; j++) {
+      const on = btns[j].dataset.f === sd.filter;
+      btns[j].classList.toggle('on', on);
+      btns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('sdSort').value = sd.sort;
+    $('sdGu').value = String(sd.gu);
+  }
+  function sidoMatches() {
+    const k = sd.cur, q = sd.q.trim().toLowerCase(), gu = sd.gu, f = sd.filter;
+    const out = [];
+    for (let j = 0; j < SIDO_LIST[k].length; j++) {
+      const i = SIDO_LIST[k][j];
+      if (gu >= 0 && SP_GU[i] !== gu) continue;
+      if (f === 'visited' && !visited.has(i)) continue;
+      if (f === 'unvisited' && visited.has(i)) continue;
+      if (q && (NAMES[i] + ' ' + GU[SP_GU[i]][0]).toLowerCase().indexOf(q) < 0) continue;
+      out.push(i);
+    }
+    if (sd.sort === 'name') out.sort(function (a, b) { return NAMES[a].localeCompare(NAMES[b], 'ko') || a - b; });
+    else if (sd.sort === 'gu') out.sort(function (a, b) { return GU[SP_GU[a]][0].localeCompare(GU[SP_GU[b]][0], 'ko') || a - b; });
+    return out;
+  }
+  const PIN_SVG = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+
+  function spotCellHTML(i, pos) {
+    const on = visited.has(i);
+    const gu = GU[SP_GU[i]][0];
+    return '<div class="spotcell ' + (on ? 'on' : 'off') + '" data-i="' + i + '">' +
+      '<button class="spotmain" type="button" data-act="toggle" data-i="' + i + '" aria-pressed="' + on + '" aria-label="' + esc(NAMES[i]) + ' (' + esc(gu) + ') ' + (on ? '가본 곳 — 눌러서 해제' : '안 가본 곳 — 눌러서 가본 곳으로 표시') + '">' +
+        '<span class="sc-top"><span class="sc-rank">' + (pos + 1) + '</span><span class="sc-gu">' + esc(gu) + '</span><span class="sc-check" aria-hidden="true">' + (on ? '✓' : '') + '</span></span>' +
+        '<span class="sc-name">' + esc(NAMES[i]) + '</span>' +
+      '</button>' +
+      '<button class="spotpin" type="button" data-act="detail" data-i="' + i + '" aria-label="' + esc(NAMES[i]) + ' 상세 정보와 지도 위치 보기">' + PIN_SVG + '</button>' +
+      '</div>';
+  }
+  function renderSidoGrid() {
+    const el = $('sdGrid'); if (!el || sd.cur < 0) return;
+    const list = sidoMatches();
+    const lim = Math.min(list.length, sd.limit);
+    if (!list.length) {
+      el.innerHTML = '<p class="sdempty">조건에 맞는 관광지가 없어요.<br>검색어나 필터를 바꿔 보세요.</p>';
+    } else {
+      let h = '';
+      for (let j = 0; j < lim; j++) h += spotCellHTML(list[j], j);
+      el.innerHTML = h;
+    }
+    const more = $('sdMore');
+    const rest = list.length - lim;
+    if (rest > 0) { more.hidden = false; more.textContent = '60곳 더 보기 (남은 ' + fmt(rest) + '곳)'; }
+    else more.hidden = true;
+    let onCnt = 0;
+    for (let j = 0; j < list.length; j++) if (visited.has(list[j])) onCnt++;
+    $('sdCountLine').innerHTML = '조건에 맞는 <b>' + fmt(list.length) + '곳</b> · 가본 곳 <b>' + fmt(onCnt) + '곳</b> · ' +
+      (sd.sort === 'name' ? '이름순' : sd.sort === 'gu' ? '시·군·구별' : '기본순');
+  }
+  function renderSdSheet() {
+    const el = $('sdSheet');
+    if (sd.cur < 0 || sd.sel < 0 || !sd.sheetOpen || SP_SIDO[sd.sel] !== sd.cur) { el.hidden = true; el.innerHTML = ''; return; }
+    const i = sd.sel, on = visited.has(i);
+    const where = whereFull(i);
+    let imgHtml = '';
+    if (IMG[i]) {
+      const typeTxt = CPY[i] === 'Type3' ? '공공누리 제3유형(출처표시·변경금지)' : (CPY[i] === 'Type1' ? '공공누리 제1유형(출처표시)' : '출처표시');
+      imgHtml = '<div class="sh-img"><img src="' + esc(IMG[i]) + '" alt="' + esc(NAMES[i]) + ' 사진" loading="lazy" referrerpolicy="no-referrer">' +
+        '<div class="sh-attr">사진: 한국관광공사 TourAPI · ' + typeTxt + '</div></div>';
+    }
+    const addr = ADDR[i] ? '<p class="sh-addr"><b>주소</b>' + esc(ADDR[i]) + '</p>' : '';
+    const tel = TEL[i] ? '<p class="sh-addr"><b>전화</b>' + esc(TEL[i]) + '</p>' : '';
+    el.innerHTML =
+      '<div class="sh-top">' +
+        '<span class="sh-rank">' + esc(where) + '</span>' +
+        '<button class="sh-close" type="button" data-act="shclose" aria-label="상세 닫기">✕</button>' +
+      '</div>' +
+      '<h3 class="sh-name">' + esc(NAMES[i]) + '</h3>' +
+      imgHtml +
+      addr + tel +
+      '<p class="sh-note"><span class="ok">● 한국관광공사 TourAPI 실제 좌표</span></p>' +
+      '<p class="sh-cid">TourAPI contentId ' + esc(CID[i]) + ' · 한국관광공사 TourAPI(KorService2) · 이용허락범위 제한 없음</p>' +
+      '<div class="sh-btns">' +
+        '<button class="btn ' + (on ? 'unmark' : 'mark') + '" type="button" data-act="shtoggle" data-i="' + i + '" aria-pressed="' + on + '">' + (on ? '↩ 안 가본 곳으로 되돌리기' : '✓ 가본 곳으로 표시') + '</button>' +
+        '<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=' + LAT[i] + ',' + LON[i] + '" target="_blank" rel="noopener noreferrer">Google 지도</a>' +
+      '</div>';
+    el.hidden = false;
+  }
+  function renderSidoAll() {
+    renderSidoHead(); renderSidoChips(); renderSidoGrid(); renderSdSheet(); drawSd();
+  }
+
+  function openSido(k, opts) {
+    opts = opts || {};
+    if (k < 0 || k > 16) return;
+    sd.cur = k; sd.q = ''; sd.filter = 'all'; sd.sort = 'default'; sd.gu = -1; sd.sel = -1; sd.sheetOpen = false; sd.limit = 60;
+    sd.pulse = null;
+    sd.before = new Set();
+    for (let j = 0; j < SIDO_LIST[k].length; j++) { const i = SIDO_LIST[k][j]; if (visited.has(i)) sd.before.add(i); }
+    $('sdSearch').value = ''; $('sdSearchClear').classList.remove('show');
+    $('sdSheet').hidden = true; $('sdSheet').innerHTML = '';
+    $('natSearchList').hidden = true;
+    document.body.classList.add('in-sido');
+    $('view-sido').classList.add('open');
+    $('sdBody').scrollTop = 0;
+    buildSidoGu();
+    if (opts.gu != null && opts.gu >= 0) sd.gu = opts.gu;
+    sd.frame = FRAMES[k];
+    sdResize(true);
+    sdFitReset(true);
+    renderSidoAll();
+    if (opts.focus != null && opts.focus >= 0) focusSidoSpot(opts.focus);
+  }
+
+  function focusSidoSpot(i) {
+    const k = sd.cur; if (k < 0 || SP_SIDO[i] !== k) return;
+    sd.q = ''; $('sdSearch').value = ''; $('sdSearchClear').classList.remove('show');
+    sd.filter = 'all'; sd.gu = -1; sd.sort = 'default';
+    const pos = SIDO_LIST[k].indexOf(i);
+    sd.limit = Math.max(sd.limit, pos + 14);
+    sd.sel = i; sd.sheetOpen = false;
+    renderSidoChips(); renderSidoGrid(); renderSdSheet();
+    const zf = clamp(Math.max(sd.view.zf, 2.0), 1, 6);
+    sdAnimateTo({ cx: WX[i], cy: WY[i], zf: zf }, 320);
+    drawSd();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () {
+      const el = document.querySelector('#sdGrid .spotcell[data-i="' + i + '"]');
+      if (el) {
+        el.classList.add('focus');
+        if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+  }
+
+  function sdCenterOnSpot(i) {
+    const zf = clamp(Math.max(sd.view.zf, 2.2), 1, 6);
+    sdAnimateTo({ cx: WX[i], cy: WY[i], zf: zf }, 300);
+  }
+
+  function closeSido() {
+    const k = sd.cur;
+    if (k < 0) return;
+    let added = 0, removed = 0;
+    for (let j = 0; j < SIDO_LIST[k].length; j++) {
+      const i = SIDO_LIST[k][j];
+      const was = sd.before ? sd.before.has(i) : false, now = visited.has(i);
+      if (now && !was) added++; else if (!now && was) removed++;
+    }
+    sd.sheetOpen = false; sd.sel = -1; sd.pulse = null; sd.anim = null;
+    $('sdSheet').hidden = true; $('sdSheet').innerHTML = '';
+    $('view-sido').classList.remove('open');
+    document.body.classList.remove('in-sido');
+    sd.cur = -1; sd.before = null;
+    nat.flash = { k: k, until: nowMs() + 3600, dur: 3600 };
+    switchTab('map');
+    natFitReset(true);
+    renderNatAll();
+    const np = $('natPage'); if (np) np.scrollTop = 0;
+    showNatToast(k, added, removed);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { drawNat(); });
+  }
+
+  /* =====================================================================
+     방문 토글 · 공용 갱신
+     ===================================================================== */
+  function toggleVisit(i) {
+    let on;
+    if (visited.has(i)) {
+      visited.delete(i); on = false;
+      try { localStorage.removeItem('v_' + i); } catch (e) {}
+    } else {
+      visited.add(i); on = true;
+      try { localStorage.setItem('v_' + i, '1'); } catch (e) {}
+    }
+    if (sd.cur >= 0 && SP_SIDO[i] === sd.cur) {
+      sd.pulse = { i: i, t0: nowMs(), on: on };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { drawSd(); });
+    }
+    afterVisit();
+  }
+  function afterVisit() {
+    recountSido();
+    renderNatHead(); renderProvGrid(); drawNat();
+    if (sd.cur >= 0) {
+      renderSidoHead(); renderSidoChips(); renderSidoGrid(); drawSd(); renderSdSheet();
+    }
+    renderLeaderboard(); renderMe();
+  }
+
+  /* =====================================================================
+     전국 검색
+     ===================================================================== */
+  function natSearchMatches(q) {
+    const qq = q.trim().toLowerCase();
+    const out = [];
+    if (!qq) return out;
+    for (let i = 0; i < N; i++) {
+      const hay = (NAMES[i] + ' ' + GU[SP_GU[i]][0] + ' ' + SIDO[SP_SIDO[i]]).toLowerCase();
+      if (hay.indexOf(qq) >= 0) out.push(i);
+    }
+    return out;
+  }
+  function renderNatSearchList(m) {
+    const ul = $('natSearchList');
+    const q = ($('natSearch').value || '').trim();
+    if (!q) { ul.hidden = true; ul.innerHTML = ''; return; }
+    if (!m.length) {
+      ul.innerHTML = '<li class="sempty">이 이름의 관광지가 없어요. 다른 낱말로 찾아보세요.</li>';
+      ul.hidden = false; return;
+    }
+    let h = '';
+    const lim = Math.min(m.length, 10);
+    for (let k = 0; k < lim; k++) {
+      const i = m[k];
+      h += '<li><button type="button" data-act="pick" data-i="' + i + '">' +
+        '<span class="sname">' + esc(NAMES[i]) + '</span>' +
+        '<span class="sg">' + esc(whereShort(i)) + '</span>' +
+        '</button></li>';
+    }
+    if (m.length > lim) h += '<li class="sempty">+' + fmt(m.length - lim) + '곳 더 — 지역을 눌러 그 지역 안에서 찾아보세요</li>';
+    ul.innerHTML = h; ul.hidden = false;
+  }
+
+  /* =====================================================================
+     유저 랭킹 (서버 연결 전에는 내 기록 기준 + 정직한 안내)
+     ===================================================================== */
+  const LB = window.BGLeaderboard;
+  const TIERS = [
+    { name: '첫 발걸음', min: 0 },
+    { name: '동네 탐험가', min: 10 },
+    { name: '지역 탐험가', min: 50 },
+    { name: '전국 유랑객', min: 150 },
+    { name: '여행 고수', min: 400 },
+    { name: '그랜드 마스터', min: 1000 }
+  ];
+  const BADGES = [
+    { id: 'first', name: '첫 발걸음', desc: '가본 곳 1곳', test: function (s) { return s.v >= 1; } },
+    { id: 'ten', name: '10곳 탐험', desc: '가본 곳 10곳', test: function (s) { return s.v >= 10; } },
+    { id: 'hundred', name: '100곳 탐험', desc: '가본 곳 100곳', test: function (s) { return s.v >= 100; } },
+    { id: 'fivehundred', name: '500곳 탐험', desc: '가본 곳 500곳', test: function (s) { return s.v >= 500; } },
+    { id: 'thousand', name: '1,000곳 탐험', desc: '가본 곳 1,000곳', test: function (s) { return s.v >= 1000; } },
+    { id: 'sido10', name: '지역 탐험가', desc: '한 시·도 10% 이상', test: function (s) { return s.maxRate >= 10; } },
+    { id: 'sido50', name: '지역 정복자', desc: '한 시·도 50% 이상', test: function (s) { return s.maxRate >= 50; } },
+    { id: 'all17', name: '전국 한 바퀴', desc: '17개 시·도 모두 1곳 이상', test: function (s) { return s.sidoCount >= 17; } }
+  ];
+  function tierOf(v) { let ti = 0; for (let k = 0; k < TIERS.length; k++) if (v >= TIERS[k].min) ti = k; return ti; }
+  function getNick() { try { return localStorage.getItem('kt_nick') || '나'; } catch (e) { return '나'; } }
+  function setNick(n) { try { localStorage.setItem('kt_nick', n); } catch (e) {} }
+  function myStats() {
+    const v = visited.size;
+    let maxRate = 0, sidoCount = 0, bestRateSido = 0;
+    for (let k = 0; k < 17; k++) {
+      const r = SIDO_TOT[k] ? sideVis[k] / SIDO_TOT[k] * 100 : 0;
+      if (sideVis[k] > 0) sidoCount++;
+      if (r > maxRate) { maxRate = r; bestRateSido = k; }
+    }
+    return { v: v, pct: N ? v / N * 100 : 0, maxRate: maxRate, sidoCount: sidoCount, bestRateSido: bestRateSido };
+  }
+
+  function renderLeaderboard() {
+    const me = $('lbMe'); if (!me) return;
+    const st = myStats();
+    const ti = tierOf(st.v), cur = TIERS[ti], nx = TIERS[ti + 1];
+    const nick = getNick();
+    me.innerHTML =
+      '<div class="lbme">' +
+      '<div class="lbav" aria-hidden="true">' + esc(nick.slice(0, 1) || '나') + '</div>' +
+      '<div class="lbinfo">' +
+        '<div class="lbname"><input id="lbNick" class="lbnick" type="text" maxlength="12" value="' + esc(nick) + '" aria-label="닉네임 (이 기기에만 저장)" placeholder="닉네임">' +
+        '<span class="lbtier">' + cur.name + '</span></div>' +
+        '<p class="lbstat"><b>' + fmt(st.v) + '</b>곳 가봄 · 전국 <b>' + (st.pct > 0 && st.pct < 0.1 ? st.pct.toFixed(2) : st.pct.toFixed(1)) + '%</b>' +
+        (nx ? ' · 다음 <b>' + nx.name + '</b>까지 ' + fmt(nx.min - st.v) + '곳' : ' · 최고 등급') + '</p>' +
+      '</div></div>' +
+      '<div class="lbnotice">' + (LB && LB.isConnected()
+        ? '유저 순위 서버에 연결됨 — 다른 이용자와 순위를 비교합니다.'
+        : '<b>아직 유저 순위 서버가 연결되지 않았어요.</b> 지금 이 기기에는 내 기록만 저장되어 있어 다른 이용자와 견줄 수 없습니다. 서버(Supabase·Firebase 등)를 연결하면 이 화면에 전체 유저 순위가 표시됩니다. <b>가짜 유저 기록은 표시하지 않습니다.</b>') + '</div>';
+
+    const nickEl = $('lbNick');
+    if (nickEl) nickEl.addEventListener('change', function () {
+      let n = (nickEl.value || '').trim().slice(0, 12);
+      if (!n) n = '나';
+      setNick(n); nickEl.value = n;
+      renderLeaderboard();
+    });
+
+    // 유저 순위 보드 (leaderboard-adapter.js) — 연결 전에는 빈 상태 안내만
+    const board = $('lbBoard');
+    if (board && LB) {
+      const drawBoard = function (res) {
+        const cols = LB.COLUMNS || [];
+        let head = '<div class="lbcolhead">' + cols.map(function (c) { return '<span>' + esc(c.label) + '</span>'; }).join('') + '</div>';
+        if (!res || !res.connected || !res.rows || !res.rows.length) {
+          board.innerHTML = head + '<div class="lbempty">' + (res && res.error ? '순위를 불러오지 못했어요.' :
+            (res && res.connected ? '아직 등록된 유저 기록이 없어요.' : '서버 연결 전이라 표시할 유저가 없어요.<br>연결되면 여기에 <b>순위 · 닉네임 · 가본 곳 · 전국 정복률</b>이 나타납니다.')) + '</div>';
+          return;
+        }
+        let h = head;
+        for (let k = 0; k < res.rows.length; k++) {
+          const r = res.rows[k];
+          h += '<div class="lbrow' + (r.nickname === getNick() ? ' me' : '') + '">' +
+            '<span class="lbrk">' + (r.rank != null ? r.rank : k + 1) + '</span>' +
+            '<span class="lbnm">' + esc(r.nickname || '이름 없음') + '</span>' +
+            '<span class="lbvc">' + fmt(r.visited_count || 0) + '</span>' +
+            '<span class="lbpc">' + (Number(r.pct) || 0).toFixed(1) + '%</span></div>';
+        }
+        board.innerHTML = h;
+      };
+      if (!LB.isConnected()) drawBoard({ connected: false, rows: [] });
+      else LB.fetchTop({ limit: 50 }).then(drawBoard);
+    }
+
+    // 내 방문율 순위 (시·도별, 이 기기 기록)
+    const sr = $('lbSidoRank'); if (sr) {
+      const order = []; for (let k = 0; k < 17; k++) order.push(k);
+      order.sort(function (a, b) {
+        return (sideVis[b] ? sideVis[b] / SIDO_TOT[b] : 0) - (sideVis[a] ? sideVis[a] / SIDO_TOT[a] : 0) || sideVis[b] - sideVis[a] || a - b;
+      });
+      let hs = '';
+      for (let k = 0; k < 17; k++) {
+        const s = order[k], p = SIDO_TOT[s] ? sideVis[s] / SIDO_TOT[s] : 0;
+        hs += '<button class="lbrow sido' + (sideVis[s] > 0 ? ' has' : '') + '" type="button" data-sido="' + s + '" aria-label="' + esc(SIDO[s]) + ' 방문율 순위 ' + (k + 1) + '위, ' + SIDO_TOT[s] + '곳 중 ' + sideVis[s] + '곳 방문, ' + pct1(p) + '%">' +
+          '<span class="lbrk">' + (k + 1) + '</span><span class="lbsn">' + SHORT[s] + '</span>' +
+          '<span class="lbbar"><i style="width:' + pct1(p) + '%"></i></span>' +
+          '<span class="lbvc">' + sideVis[s] + '/' + SIDO_TOT[s] + '</span>' +
+          '<span class="lbpc">' + pct1(p) + '%</span><span class="lbgo" aria-hidden="true">›</span></button>';
+      }
+      sr.innerHTML = hs;
+    }
+
+    // 배지
+    const bg = $('lbBadges'); if (bg) {
+      let hb = '';
+      for (let k = 0; k < BADGES.length; k++) {
+        const on = BADGES[k].test(st);
+        hb += '<div class="badge' + (on ? ' on' : '') + '"><b>' + (on ? '✓ ' : '') + esc(BADGES[k].name) + '</b><span>' + esc(BADGES[k].desc) + '</span></div>';
+      }
+      bg.innerHTML = hb;
+    }
+  }
+
+  /* =====================================================================
+     내 기록
+     ===================================================================== */
+  let meVisLimit = 15;
+
+  function visitedCardHTML(i) {
+    const where = whereShort(i);
+    return '<li class="rcard on" data-i="' + i + '">' +
+      '<button class="rmain" type="button" data-act="open" data-i="' + i + '" aria-label="' + esc(NAMES[i]) + ' 지도에서 보기">' +
+        '<span class="rc-top"><span class="rc-gu">' + esc(where) + '</span><span class="rc-state">✓ 가본 곳</span></span>' +
+        '<span class="rc-name">' + esc(NAMES[i]) + '</span>' +
+      '</button>' +
+      '<button class="rc-pin" type="button" data-act="open" data-i="' + i + '" aria-label="' + esc(NAMES[i]) + ' 지도에서 보기">' + PIN_SVG + '</button>' +
+      '</li>';
+  }
+  function recCardHTML(i) {
+    const where = whereShort(i);
+    return '<li class="rcard off" data-i="' + i + '">' +
+      '<div class="rmain">' +
+        '<span class="rc-top"><span class="rc-gu">' + esc(where) + '</span></span>' +
+        '<span class="rc-name">' + esc(NAMES[i]) + '</span>' +
+      '</div>' +
+      '<button class="recbtn" type="button" data-act="toggle" data-i="' + i + '" aria-label="' + esc(NAMES[i]) + ' 가본 곳으로 표시">✓ 가봤어요</button>' +
+      '</li>';
+  }
+
+  function renderMe() {
+    const v = visited.size;
+    const pct = N ? v / N * 100 : 0;
+    const pctStr = (pct > 0 && pct < 0.1) ? pct.toFixed(2) : pct.toFixed(1);
+    const ti = tierOf(v), cur = TIERS[ti], nx = TIERS[ti + 1];
+    let nextTxt = '', bar = '';
+    if (nx) {
+      const span = nx.min - cur.min, got = Math.max(0, Math.min(1, (v - cur.min) / span));
+      nextTxt = '<p class="hero-next">다음 등급 <b>' + nx.name + '</b>까지 <b class="num">' + fmt(nx.min - v) + '곳</b></p>';
+      bar = '<div class="bar" role="progressbar" aria-valuemin="' + cur.min + '" aria-valuemax="' + nx.min + '" aria-valuenow="' + v + '" aria-label="다음 등급까지 진행"><i style="width:' + (got * 100).toFixed(1) + '%"></i></div>';
+    } else {
+      nextTxt = '<p class="hero-next">최고 등급을 달성했어요 — 전국 ' + fmt(N) + '곳을 다 찍어 볼까요?</p>';
+    }
+    $('meHero').innerHTML =
+      '<div class="hero">' +
+      '<div class="ring" style="--p:' + pct.toFixed(2) + '"><div class="ringin"><b>' + pctStr + '%</b><span>' + fmt(v) + ' / ' + fmt(N) + '곳</span></div></div>' +
+      '<div class="heroinfo">' +
+      '<p class="hero-k">내 여행 등급</p>' +
+      '<p class="hero-tier">' + cur.name + '</p>' +
+      nextTxt + bar +
+      '</div></div>' +
+      '<p class="honest">이 지도는 나만의 관광지 기록장이에요. 가본 곳 표시는 이 기기의 저장 공간에만 남고, 다른 사람과 겨루는 <b>유저 랭킹</b>은 서버를 연결하면 <b>유저 랭킹</b> 탭에서 켜집니다. 지금은 <b>내 정복률·등급·배지·시·도별 방문율</b>로 내 기록을 돌아볼 수 있어요.</p>';
+
+    // 시·도별
+    const st = SIDO_TOT, sv = sideVis;
+    const order = []; for (let k = 0; k < SIDO.length; k++) order.push(k);
+    order.sort(function (a, b) { return sv[b] - sv[a] || (sv[b] / st[b]) - (sv[a] / st[a]) || st[b] - st[a]; });
+    let hs = '';
+    for (let k = 0; k < order.length; k++) {
+      const s = order[k], p = st[s] ? sv[s] / st[s] : 0;
+      hs += '<button class="sbrow' + (sv[s] > 0 ? ' has' : '') + '" type="button" data-sido="' + s + '" aria-label="' + esc(SIDO[s]) + ': ' + st[s] + '곳 중 ' + sv[s] + '곳 방문, ' + pct1(p) + '% — 눌러서 이 지역만 크게 보기">' +
+        '<span class="sbn">' + SHORT[s] + '</span>' +
+        '<span class="sbv">' + sv[s] + ' / ' + st[s] + '</span>' +
+        '<span class="sbbar"><i style="width:' + pct1(p) + '%"></i></span>' +
+        '<span class="sbp">' + pct1(p) + '%</span>' +
+        '<span class="sbgo" aria-hidden="true">›</span>' +
+        '</button>';
+    }
+    $('meSido').innerHTML = hs;
+
+    // 가본 곳 (지역·이름 순 = 데이터 순)
+    const mine = [];
+    for (let i = 0; i < N; i++) if (visited.has(i)) mine.push(i);
+    const mv = $('meVisited');
+    if (!mine.length) {
+      mv.innerHTML = '<li class="sdempty">아직 찍은 관광지가 없어요.<br>지도 아래에서 지역을 골라 가본 곳을 눌러 보세요.</li>';
+    } else {
+      let hv = '';
+      const lim = Math.min(mine.length, meVisLimit);
+      for (let k = 0; k < lim; k++) hv += visitedCardHTML(mine[k]);
+      mv.innerHTML = hv;
+    }
+    const mm = $('meVisitedMore');
+    if (mm) {
+      const rest = mine.length - Math.min(mine.length, meVisLimit);
+      if (rest > 0) { mm.hidden = false; mm.textContent = '가본 곳 더 보기 (남은 ' + fmt(rest) + '곳)'; }
+      else mm.hidden = true;
+    }
+
+    // 안 가본 추천 10 — 시·도별로 번갈아 골라 전국 곳곳이 섞이게
+    const recs = [];
+    const cursors = new Array(17).fill(0);
+    let guard = 0;
+    while (recs.length < 10 && guard < N) {
+      let addedAny = false;
+      for (let k = 0; k < 17 && recs.length < 10; k++) {
+        const list = SIDO_LIST[k];
+        while (cursors[k] < list.length && visited.has(list[cursors[k]])) cursors[k]++;
+        if (cursors[k] < list.length) {
+          recs.push(list[cursors[k]]); cursors[k]++; addedAny = true; guard++;
+        }
+      }
+      if (!addedAny) break;
+    }
+    let hr = '';
+    for (let k = 0; k < recs.length; k++) hr += recCardHTML(recs[k]);
+    $('meRecs').innerHTML = hr || '<li class="sdempty">전국 ' + fmt(N) + '곳을 모두 찍었어요!</li>';
+
+    // 통계 — 내 기록 기준 (입장객 통계 없음)
+    const mst = myStats();
+    let topSido = -1;
+    for (let k = 0; k < SIDO.length; k++) if (sv[k] > 0 && (topSido < 0 || sv[k] > sv[topSido])) topSido = k;
+    const guVisited = new Set();
+    for (const i of visited) guVisited.add(SP_GU[i]);
+    const cards = [];
+    if (v > 0) {
+      cards.push([fmt(v) + '곳', '전체 ' + fmt(N) + '곳 중 내가 찍은 곳']);
+      cards.push([SIDO[topSido] + ' ' + sv[topSido] + '곳', '가장 많이 찍은 시·도']);
+      cards.push([SHORT[mst.bestRateSido] + ' ' + pct1(mst.maxRate / 100) + '%', '방문율 1위 시·도']);
+      cards.push([fmt(guVisited.size) + '곳', '가본 곳이 있는 시·군·구']);
+      cards.push([mst.sidoCount + '개', '가본 시·도 (17개 중)']);
+      cards.push([cur.name, '내 여행 등급']);
+    } else {
+      cards.push(['0곳', '전체 ' + fmt(N) + '곳 중 내가 찍은 곳']);
+      cards.push(['—', '가장 많이 찍은 시·도']);
+      cards.push(['—', '방문율 1위 시·도']);
+      cards.push(['—', '가본 곳이 있는 시·군·구']);
+      cards.push(['0개', '가본 시·도 (17개 중)']);
+      cards.push([TIERS[0].name, '내 여행 등급']);
+    }
+    let hst = '';
+    for (let k = 0; k < cards.length; k++) hst += '<div class="statcard"><b>' + esc(cards[k][0]) + '</b><span>' + esc(cards[k][1]) + '</span></div>';
+    $('meStats').innerHTML = hst;
+  }
+
+  /* =====================================================================
+     화면 전환
+     ===================================================================== */
+  const state = { tab: 'map' };
+  try { const t = sessionStorage.getItem('kt_tab'); if (t === 'map' || t === 'rank' || t === 'me') state.tab = t; } catch (e) {}
+
+  function switchTab(tab) {
+    state.tab = tab;
+    try { sessionStorage.setItem('kt_tab', tab); } catch (e) {}
+    const views = { map: 'view-map', rank: 'view-rank', me: 'view-me' };
+    ['map', 'rank', 'me'].forEach(function (k) {
+      const el = $(views[k]); if (el) el.classList.toggle('active', k === tab);
+    });
+    const btns = document.querySelectorAll('#tabbar button');
+    for (let k = 0; k < btns.length; k++) {
+      const on = btns[k].dataset.tab === tab;
+      btns[k].classList.toggle('on', on);
+      if (on) btns[k].setAttribute('aria-current', 'page'); else btns[k].removeAttribute('aria-current');
+    }
+    if (tab === 'map') { if (natResize()) drawNat(); }
+    if (tab === 'rank') renderLeaderboard();
+    if (tab === 'me') renderMe();
+  }
+
+  /* =====================================================================
+     이벤트
+     ===================================================================== */
+  function bind() {
+    // 탭바
+    $('tabbar').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button[data-tab]') : null;
+      if (b) switchTab(b.dataset.tab);
+    });
+
+    // 전국 검색
+    $('natSearch').addEventListener('input', function () {
+      const q = $('natSearch').value || '';
+      $('natSearchClear').classList.toggle('show', !!q.trim());
+      renderNatSearchList(natSearchMatches(q));
+    });
+    $('natSearchClear').addEventListener('click', function () {
+      $('natSearch').value = ''; $('natSearchClear').classList.remove('show');
+      $('natSearchList').hidden = true; $('natSearchList').innerHTML = '';
+    });
+    $('natSearchList').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button[data-act="pick"]') : null;
+      if (!b) return;
+      const i = +b.dataset.i;
+      $('natSearchList').hidden = true;
+      openSido(SP_SIDO[i], { focus: i });
+    });
+
+    // 전국 지도 확대·축소
+    $('zoomIn').addEventListener('click', function () { natZoomAt(nat.ax, nat.ay, 1.7); });
+    $('zoomOut').addEventListener('click', function () { natZoomAt(nat.ax, nat.ay, 1 / 1.7); });
+    $('zoomReset').addEventListener('click', function () { natFitReset(false); });
+
+    // 전국 지도 캔버스
+    nat.cvs.addEventListener('pointerdown', natPointerDown);
+    nat.cvs.addEventListener('pointermove', natPointerMove);
+    nat.cvs.addEventListener('pointerup', natPointerUp);
+    nat.cvs.addEventListener('pointercancel', natPointerUp);
+    nat.cvs.addEventListener('wheel', function (e) {
+      if (e.preventDefault) e.preventDefault();
+      const p = natLocal(e);
+      natZoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016));
+    }, { passive: false });
+
+    // 광역단체 칸 그리드(전국)
+    $('sidoGrid').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button[data-sido]') : null;
+      if (b) openSido(+b.dataset.sido);
+    });
+
+    // 광역단체 단독 화면
+    $('sdClose').addEventListener('click', closeSido);
+    $('sdSearch').addEventListener('input', function () {
+      sd.q = $('sdSearch').value || '';
+      $('sdSearchClear').classList.toggle('show', !!sd.q.trim());
+      sd.limit = 60;
+      renderSidoChips(); renderSidoGrid();
+    });
+    $('sdSearchClear').addEventListener('click', function () {
+      sd.q = ''; $('sdSearch').value = ''; $('sdSearchClear').classList.remove('show');
+      sd.limit = 60; renderSidoChips(); renderSidoGrid();
+    });
+    $('sdFilterChips').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      sd.filter = b.dataset.f; sd.limit = 60;
+      renderSidoChips(); renderSidoGrid();
+    });
+    $('sdGu').addEventListener('change', function () {
+      sd.gu = +$('sdGu').value; sd.limit = 60;
+      renderSidoChips(); renderSidoGrid();
+    });
+    $('sdSort').addEventListener('change', function () {
+      sd.sort = $('sdSort').value; sd.limit = 60;
+      renderSidoChips(); renderSidoGrid();
+    });
+    $('sdGrid').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      const i = +b.dataset.i;
+      if (b.dataset.act === 'toggle') {
+        toggleVisit(i);
+      } else if (b.dataset.act === 'detail') {
+        sd.sel = i; sd.sheetOpen = true;
+        renderSdSheet(); sdCenterOnSpot(i); drawSd();
+      }
+    });
+    $('sdMore').addEventListener('click', function () { sd.limit += 60; renderSidoGrid(); });
+    $('sdSheet').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      if (b.dataset.act === 'shclose') {
+        sd.sheetOpen = false; sd.sel = -1; renderSdSheet(); drawSd();
+      } else if (b.dataset.act === 'shtoggle') {
+        toggleVisit(+b.dataset.i);
+      }
+    });
+    // 광역단체 지도 확대·축소·드래그
+    $('sdZoomIn').addEventListener('click', function () { sdZoomAt(sd.ax, sd.ay, 1.7); });
+    $('sdZoomOut').addEventListener('click', function () { sdZoomAt(sd.ax, sd.ay, 1 / 1.7); });
+    $('sdZoomReset').addEventListener('click', function () { sdFitReset(false); });
+    sd.cvs.addEventListener('pointerdown', sdPointerDown);
+    sd.cvs.addEventListener('pointermove', sdPointerMove);
+    sd.cvs.addEventListener('pointerup', sdPointerUp);
+    sd.cvs.addEventListener('pointercancel', sdPointerUp);
+    sd.cvs.addEventListener('wheel', function (e) {
+      if (e.preventDefault) e.preventDefault();
+      const p = sdLocal(e);
+      sdZoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016));
+    }, { passive: false });
+
+    // 유저 랭킹 — 시·도별 방문율 순위 행을 누르면 그 지역 드릴다운
+    const lbSido = $('lbSidoRank');
+    if (lbSido) lbSido.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.lbrow.sido') : null;
+      if (b) openSido(+b.dataset.sido);
+    });
+
+    // 내 순위
+    $('meSido').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.sbrow') : null;
+      if (b) openSido(+b.dataset.sido);
+    });
+    $('meVisited').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-act="open"]') : null;
+      if (b) openSido(SP_SIDO[+b.dataset.i], { focus: +b.dataset.i });
+    });
+    $('meVisitedMore').addEventListener('click', function () { meVisLimit += 30; renderMe(); });
+    $('meRecs').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-act="toggle"]') : null;
+      if (b) toggleVisit(+b.dataset.i);
+    });
+
+    // 창 크기·색 모드·다른 기기 저장 변화
+    if (window.addEventListener) window.addEventListener('resize', function () {
+      if (state.tab === 'map') { if (natResize()) drawNat(); }
+      if (sd.cur >= 0) { sdResize(false); drawSd(); }
+    });
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onScheme = function () { readColors(); drawNat(); if (sd.cur >= 0) drawSd(); };
+      if (mq.addEventListener) mq.addEventListener('change', onScheme);
+      else if (mq.addListener) mq.addListener(onScheme);
+    }
+    if (window.addEventListener) window.addEventListener('storage', function (ev) {
+      if (!ev || !ev.key || ev.key.indexOf('v_') !== 0) return;
+      const i = +ev.key.slice(2);
+      if (isNaN(i) || i < 0 || i >= N) return;
+      if (ev.newValue === '1') visited.add(i); else visited.delete(i);
+      afterVisit();
+    });
+  }
+
+  function init() {
+    readColors();
+    applyStaticLabels();
+    bind();
+    switchTab(state.tab);
+    renderNatAll();
+    renderLeaderboard();
+    renderMe();
+    natFitReset(true);
+    if (natResize()) drawNat();
+  }
+
+  // 테스트에서 쓸 수 있도록 내부 함수를 노출 (앱 동작에는 영향 없음)
+  window.__KT_DEBUG = {
+    visited: visited, nat: nat, sd: sd, N: N, FRAMES: FRAMES, PROV_BY_SIDO: PROV_BY_SIDO, NAT: NAT,
+    toggleVisit: toggleVisit, openSido: openSido, closeSido: closeSido, switchTab: switchTab,
+    natResize: natResize, natFitReset: natFitReset, natZoomAt: natZoomAt, drawNat: drawNat, drawSd: drawSd,
+    natProvAt: natProvAt, sdHitTest: sdHitTest, sdResize: sdResize, sdFitReset: sdFitReset,
+    focusSidoSpot: focusSidoSpot, renderLeaderboard: renderLeaderboard, renderMe: renderMe,
+    renderProvGrid: renderProvGrid, renderSidoGrid: renderSidoGrid, renderNatHead: renderNatHead, renderSidoHead: renderSidoHead,
+    recountSido: recountSido, sideVis: sideVis,
+    provScreen: function (k) {
+      const p = PROV_BY_SIDO[k], q = natToScreen(p.centX, p.centY);
+      return { x: Math.round(q.x), y: Math.round(q.y) };
+    },
+    natToScreen: natToScreen,
+    sdSpotScreen: function (i) {
+      const q = sdToScreen(WX[i], WY[i]);
+      return { x: Math.round(q.x), y: Math.round(q.y) };
+    }
+  };
+
+  init();
+})();
+</script>
+<script>
+/* ===== 방방곡곡: 앱 정보 모달 · 외부 링크 · Capacitor 상태표시줄 ===== */
+(function () {
+  'use strict';
+  var over = document.getElementById('infoOver');
+  var dlg = over ? over.querySelector('.infodlg') : null;
+  var openBtn = document.getElementById('infoOpen');
+  var closeBtn = document.getElementById('infoClose');
+  var lastFocus = null;
+  function openInfo() {
+    if (!over) return;
+    lastFocus = document.activeElement;
+    over.hidden = false;
+    over.classList.add('open');
+    if (dlg) { dlg.scrollTop = 0; try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); } }
+  }
+  function closeInfo() {
+    if (!over || over.hidden) return;
+    over.classList.remove('open');
+    over.hidden = true;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if (openBtn) openBtn.addEventListener('click', openInfo);
+  if (closeBtn) closeBtn.addEventListener('click', closeInfo);
+  var homeBtn = document.querySelector('[data-info-open]');
+  if (homeBtn) homeBtn.addEventListener('click', openInfo);
+  if (over) over.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-info-close]')) closeInfo();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) closeInfo(); });
+
+  // 외부 링크(Google 지도): Capacitor 네이티브 앱에서는 시스템 브라우저로 열기
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="http"]') : null;
+    if (!a) return;
+    var Cap = window.Capacitor;
+    if (Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform()) {
+      e.preventDefault();
+      try { window.open(a.href, '_blank', 'noopener'); } catch (err) { window.location.href = a.href; }
+    }
+  }, false);
+
+  // Capacitor 네이티브 앱: 상태표시줄을 앱 테마(라이트/다크)에 맞춥니다.
+  (function statusBar() {
+    var Cap = window.Capacitor;
+    if (!Cap || typeof Cap.isNativePlatform !== 'function' || !Cap.isNativePlatform()) return;
+    document.documentElement.classList.add('is-native');
+    function apply() {
+      try {
+        var P = Cap.Plugins || {};
+        var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var sbStyle = { style: dark ? 'LIGHT' : 'DARK' };
+        if (P.StatusBar && P.StatusBar.setStyle) P.StatusBar.setStyle(sbStyle);
+        if (P.SystemBars && P.SystemBars.setStyle) P.SystemBars.setStyle(sbStyle);
+        if (P.StatusBar && P.StatusBar.setBackgroundColor && Cap.getPlatform && Cap.getPlatform() === 'android') {
+          P.StatusBar.setBackgroundColor({ color: dark ? '#0B1322' : '#EEF2F7' });
+        }
+      } catch (e) {}
+    }
+    apply();
+    window.addEventListener('load', apply);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', apply);
+      else if (mq.addListener) mq.addListener(apply);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

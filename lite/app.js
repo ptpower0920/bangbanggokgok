@@ -685,12 +685,16 @@
       const tot = SHOWN_TOT[k], v = SHOWN_VIS[k], p = tot ? v / tot : 0;
       const tint = tintFor(k);
       const flash = nat.flash && nat.flash.k === k ? ' flash' : '';
-      h += '<button class="provcell ' + (v > 0 ? 'has' : 'zero') + flash + '" type="button" data-sido="' + k + '"' +
+      const cls = 'provcell ' + (v > 0 ? 'has' : 'zero') + (tot ? '' : ' empty') + (tot && v === tot ? ' full' : '') + flash;
+      h += '<button class="' + cls + '" type="button" data-sido="' + k + '"' +
         (tint ? ' style="--tint:' + tint + '"' : '') +
-        ' aria-label="' + esc(SIDO[k]) + ' ' + tot + '곳 중 ' + v + '곳 방문, ' + pct1(p) + '%, 눌러서 이 지역만 크게 보기">' +
-        '<span class="pc-line">' + (v > 0 ? '' : '<span class="pc-dot" aria-hidden="true"></span>') +
-        '<b class="pc-name">' + SHORT[k] + '</b><span class="pc-count">' + v + '/' + tot + '</span></span>' +
-        '<span class="pc-bar" aria-hidden="true"><i style="width:' + pct1(p) + '%"></i></span>' +
+        ' aria-label="' + esc(SIDO[k]) + ' ' + (tot ? tot + '곳 중 ' + v + '곳 방문, ' + pct1(p) + '%, 눌러서 이 지역만 크게 보기' : '해당하는 관광지 없음, 눌러서 이 지역만 크게 보기') + '">' +
+        '<span class="pc-top">' +
+          '<b class="pc-name">' + SHORT[k] + '</b>' +
+          '<span class="pc-pct">' + (tot ? pct1(p) + '%' : '—') + '</span>' +
+        '</span>' +
+        '<span class="pc-sub"><span class="pc-count">' + v + '/' + tot + '곳</span>' + (tot ? '' : '<span class="pc-empty">해당 없음</span>') + '</span>' +
+        '<span class="pc-bar" aria-hidden="true"><i style="width:' + (tot ? pct1(p) : 0) + '%"></i></span>' +
         '</button>';
     }
     el.innerHTML = h;
@@ -717,21 +721,38 @@
     for (let i = 0; i < N; i++) if (passF(i)) out.push(i);
     return out;
   }
-  let natLimit = 12;
+  // 첫 화면은 17개 시·도 카드만 보여 주고, 검색어가 있을 때만 결과 목록을 보여 준다.
+  let natLimit = 24;
+  let natQ = '';
   function renderSpotList() {
     const el = $('spotList'); if (!el) return;
-    const list = natListIndices();
+    const more = $('spotListMore'), title = $('spotListTitle'), sub = $('spotListSub');
+    const q = natQ.trim();
+    if (!q) {
+      el.innerHTML = '';
+      if (more) more.hidden = true;
+      return;
+    }
+    const list = natSearchMatches(q);
     const lim = Math.min(list.length, natLimit);
-    if (!list.length) el.innerHTML = '<p class="sdempty-cell">조건에 맞는 관광지가 없어요.<br>다른 필터를 골라 보세요.</p>';
+    if (!list.length) el.innerHTML = '<p class="sdempty-cell">' + esc(q) + '에 맞는 관광지가 없어요.<br>다른 낱말로 찾아보세요.</p>';
     else { let h = ''; for (let j = 0; j < lim; j++) h += lcardHTML(list[j], false); el.innerHTML = h; }
-    const more = $('spotListMore'), rest = list.length - lim;
-    if (rest > 0) { more.hidden = false; more.textContent = fmt(rest) + '곳 더 보기'; } else more.hidden = true;
-    const title = $('spotListTitle'), sub = $('spotListSub');
-    if (title) title.textContent = F === 'tour100' ? '한국관광 100선' : F === 'region' ? '지역 대표 명소' : F === 'unvisited' ? '미방문 관광지' : F === 'visited' ? '방문 완료' : '관광지 목록';
+    const rest = list.length - lim;
+    if (more) {
+      if (rest > 0) { more.hidden = false; more.textContent = fmt(rest) + '곳 더 보기'; } else more.hidden = true;
+    }
+    if (title) title.textContent = '\'' + q + '\' 검색 결과';
     if (sub) sub.textContent = fmt(list.length) + '곳 · 눌러서 상세 정보 보기';
   }
+  function renderNatMain() {
+    const q = natQ.trim();
+    const regionSec = $('regionSec'), listSec = $('spotListSec');
+    if (regionSec) regionSec.hidden = !!q;
+    if (listSec) listSec.hidden = !q;
+    renderSpotList();
+  }
   function renderNatAll() {
-    renderNatHead(); renderNatChips(); renderProvGrid(); renderSpotList(); drawNat();
+    renderNatHead(); renderNatChips(); renderProvGrid(); renderNatMain(); drawNat();
   }
 
   let toastTimer = null;
@@ -1055,7 +1076,6 @@
     sd.before = new Set();
     for (let j = 0; j < SIDO_LIST[k].length; j++) { const i = SIDO_LIST[k][j]; if (visited.has(i)) sd.before.add(i); }
     $('sdSearch').value = ''; $('sdSearchClear').classList.remove('show');
-    $('natSearchList').hidden = true;
     document.body.classList.add('in-sido');
     $('view-sido').classList.add('open');
     $('sdBody').scrollTop = 0;
@@ -1072,7 +1092,7 @@
     const k = sd.cur; if (k < 0 || SP_SIDO[i] !== k) return;
     if (!passF(i)) {
       F = 'all';
-      recountShown(); renderNatChips(); renderProvGrid(); renderSpotList(); drawNat();
+      recountShown(); renderNatChips(); renderProvGrid(); renderNatMain(); drawNat();
       renderSdChips(); buildSidoGu();
     }
     sd.q = ''; $('sdSearch').value = ''; $('sdSearchClear').classList.remove('show');
@@ -1288,7 +1308,7 @@
   }
   function afterVisit(changedIdx) {
     recountSido(); recountShown();
-    renderNatHead(); renderNatChips(); renderProvGrid(); renderSpotList(); drawNat();
+    renderNatHead(); renderNatChips(); renderProvGrid(); renderNatMain(); drawNat();
     if (sd.cur >= 0) {
       renderSidoHead(); renderSdChips(); renderSidoGrid(); drawSd();
     }
@@ -1311,28 +1331,6 @@
     out.sort(function (a, b) { return (T100[b] ? 1 : 0) - (T100[a] ? 1 : 0) || a - b; });
     return out;
   }
-  function renderNatSearchList(m) {
-    const ul = $('natSearchList');
-    const q = ($('natSearch').value || '').trim();
-    if (!q) { ul.hidden = true; ul.innerHTML = ''; return; }
-    if (!m.length) {
-      ul.innerHTML = '<li class="sempty">이 이름의 관광지가 없어요. 다른 낱말로 찾아보세요.</li>';
-      ul.hidden = false; return;
-    }
-    let h = '';
-    const lim = Math.min(m.length, 12);
-    for (let k = 0; k < lim; k++) {
-      const i = m[k];
-      h += '<li><button type="button" data-act="pick" data-i="' + i + '">' +
-        (T100[i] ? '<span class="srk" aria-hidden="true">🏆</span>' : '<span class="srk" aria-hidden="true"></span>') +
-        '<span class="sname">' + esc(NAMES[i]) + '</span>' +
-        '<span class="sg">' + esc(whereShort(i)) + '</span>' +
-        '</button></li>';
-    }
-    if (m.length > lim) h += '<li class="sempty">+' + fmt(m.length - lim) + '곳 더 — 검색어를 더 구체적으로 적어 보세요</li>';
-    ul.innerHTML = h; ul.hidden = false;
-  }
-
   /* =====================================================================
      정복 현황 (100선 정복 · 시·도별 방문율 순위 · 배지)
      ===================================================================== */
@@ -1625,10 +1623,10 @@
   function setFilter(f) {
     if (F === f) return;
     F = f;
-    natLimit = 12;
+    natLimit = 24;
     sd.limit = 30;
     recountShown();
-    renderNatChips(); renderProvGrid(); renderSpotList(); drawNat();
+    renderNatChips(); renderProvGrid(); renderNatMain(); drawNat();
     if (sd.cur >= 0) { buildSidoGu(); renderSdChips(); renderSidoGrid(); drawSd(); }
   }
 
@@ -1655,22 +1653,18 @@
     });
     $('spotListMore').addEventListener('click', function () { natLimit += 24; renderSpotList(); });
 
-    // 전국 검색
+    // 전국 검색 — 입력하면 결과 목록, 지우면 다시 17개 시·도 카드
     $('natSearch').addEventListener('input', function () {
       const q = $('natSearch').value || '';
+      natQ = q;
+      natLimit = 24;
       $('natSearchClear').classList.toggle('show', !!q.trim());
-      renderNatSearchList(natSearchMatches(q));
+      renderNatMain();
     });
     $('natSearchClear').addEventListener('click', function () {
+      natQ = ''; natLimit = 24;
       $('natSearch').value = ''; $('natSearchClear').classList.remove('show');
-      $('natSearchList').hidden = true; $('natSearchList').innerHTML = '';
-    });
-    $('natSearchList').addEventListener('click', function (e) {
-      const b = e.target && e.target.closest ? e.target.closest('button[data-act="pick"]') : null;
-      if (!b) return;
-      const i = +b.dataset.i;
-      $('natSearchList').hidden = true;
-      openDetail(i);
+      renderNatMain();
     });
 
     // 전국 지도 확대·축소
@@ -1832,7 +1826,7 @@
     natProvAt: natProvAt, sdHitTest: sdHitTest, sdResize: sdResize, sdFitReset: sdFitReset,
     focusSidoSpot: focusSidoSpot, renderRank: renderRank, renderMe: renderMe,
     renderProvGrid: renderProvGrid, renderSidoGrid: renderSidoGrid, renderNatHead: renderNatHead, renderSidoHead: renderSidoHead,
-    renderSpotList: renderSpotList, recountSido: recountSido, recountShown: recountShown, sideVis: sideVis,
+    renderSpotList: renderSpotList, renderNatMain: renderNatMain, recountSido: recountSido, recountShown: recountShown, sideVis: sideVis,
     myStats: myStats, CID: CID, T100: T100, UNIT: UNIT,
     provScreen: function (k) { const p = PROV_BY_SIDO[k], q = natToScreen(p.centX, p.centY); return { x: Math.round(q.x), y: Math.round(q.y) }; },
     natToScreen: natToScreen,

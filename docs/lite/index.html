@@ -679,22 +679,21 @@ body.in-sido #tabbar { display: none; }
         <div class="searchwrap natsearch">
           <input id="natSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="관광지·지역 이름으로 찾기 (예: 경복궁, 포항)" aria-label="관광지 이름 검색">
           <button id="natSearchClear" class="clr" type="button" aria-label="검색어 지우기">✕</button>
-          <ul id="natSearchList" class="searchlist" hidden></ul>
         </div>
-        <section class="gridsec" aria-label="관광지 목록">
+        <section class="gridsec regionsec" id="regionSec" aria-label="지역별 현황">
           <div class="gridhead">
-            <h2 id="spotListTitle">관광지 목록</h2>
+            <h2>지역별 현황</h2>
+            <small>17개 시·도 · 누르면 그 지역만 크게 봅니다</small>
+          </div>
+          <div id="sidoGrid" class="sidogrid"></div>
+        </section>
+        <section class="gridsec listsec" id="spotListSec" aria-label="관광지 검색 결과" hidden>
+          <div class="gridhead">
+            <h2 id="spotListTitle">검색 결과</h2>
             <small id="spotListSub">눌러서 상세 정보 보기</small>
           </div>
           <div id="spotList" class="spotlist"></div>
           <button id="spotListMore" class="more" type="button" hidden></button>
-        </section>
-        <section class="gridsec" aria-label="광역단체 선택">
-          <div class="gridhead">
-            <h2>시·도 17</h2>
-            <small>누르면 그 지역만 크게 봅니다</small>
-          </div>
-          <div id="sidoGrid" class="sidogrid"></div>
         </section>
       </div>
     </div>

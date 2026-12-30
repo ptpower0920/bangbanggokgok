@@ -92,9 +92,9 @@ def main():
         page.wait_for_timeout(700)
 
         # 1) 제목·앱 이름·헤드
-        check("document.title == 방방곡곡", page.title() == "방방곡곡", page.title())
+        check("document.title == 한국관광 방방곡곡", page.title() == "한국관광 방방곡곡", page.title())
         h1 = page.inner_text("h1")
-        check("상단 제목 h1 == 방방곡곡", h1.strip() == "방방곡곡", h1)
+        check("상단 제목 h1 == 한국관광 방방곡곡", h1.strip() == "한국관광 방방곡곡", h1)
         check("viewport-fit=cover 메타", "viewport-fit=cover" in (page.get_attribute('meta[name="viewport"]', "content") or ""))
         check("manifest 링크", page.evaluate("!!document.querySelector('link[rel=manifest]')"))
         check("apple-touch-icon 링크", page.evaluate("!!document.querySelector('link[rel=apple-touch-icon]')"))

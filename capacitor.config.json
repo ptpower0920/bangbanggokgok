@@ -1,6 +1,6 @@
 {
   "appId": "kr.danbi.bangbanggokgok",
-  "appName": "방방곡곡",
+  "appName": "한국관광 방방곡곡",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
@@ -12,7 +12,7 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#EEF2F7"
+    "backgroundColor": "#FFFBF2"
   },
   "plugins": {
     "SplashScreen": {
@@ -28,7 +28,7 @@
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#EEF2F7",
+      "backgroundColor": "#FFFBF2",
       "overlaysWebView": false
     },
     "SystemBars": {

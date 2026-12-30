@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-29 23:41:13",
+  "checked_at": "2026-12-30 12:40:06",
   "url": "www/index.html (local http server)",
   "total": 96,
   "passed": 96,
@@ -8,14 +8,14 @@
   "failed_requests": [],
   "checks": [
     {
-      "name": "document.title == 방방곡곡",
+      "name": "document.title == 한국관광 방방곡곡",
       "ok": true,
-      "detail": "방방곡곡"
+      "detail": "한국관광 방방곡곡"
     },
     {
-      "name": "상단 제목 h1 == 방방곡곡",
+      "name": "상단 제목 h1 == 한국관광 방방곡곡",
       "ok": true,
-      "detail": "방방곡곡"
+      "detail": "한국관광 방방곡곡"
     },
     {
       "name": "viewport-fit=cover 메타",
@@ -35,7 +35,7 @@
     {
       "name": "메타 설명에 TourAPI·12,820 반영",
       "ok": true,
-      "detail": "방방곡곡 — 한국관광공사 TourAPI 관광지 12,820곳. 안 가본 곳은 노랑, 가본 곳은 파랑으로 채우는 나만의 대한민국 관광지 방문 지도."
+      "detail": "한국관광 방방곡곡 — 한국관광공사 TourAPI 관광지 12,820곳. 안 가본 곳은 노랑, 가본 곳은 파랑으로 채우는 나만의 대한민국 관광지 방문 지도."
     },
     {
       "name": "헤더 부제 TourAPI·12,820",
@@ -95,7 +95,7 @@
     {
       "name": "전국 지도 캔버스 렌더링",
       "ok": true,
-      "detail": "{'w': 736, 'h': 636, 'sampled': 4826, 'total': 4825}"
+      "detail": "{'w': 716, 'h': 632, 'sampled': 4666, 'total': 4665}"
     },
     {
       "name": "관광지 데이터 12,820곳",
@@ -245,12 +245,12 @@
     {
       "name": "privacy.html 로드",
       "ok": true,
-      "detail": "http://127.0.0.1:46241/privacy.html"
+      "detail": "http://127.0.0.1:44583/privacy.html"
     },
     {
       "name": "privacy.html 제목",
       "ok": true,
-      "detail": "개인정보처리방침 · 방방곡곡"
+      "detail": "개인정보처리방침 · 한국관광 방방곡곡"
     },
     {
       "name": "privacy.html에 '수집하는 개인정보' 포함",
@@ -290,7 +290,7 @@
     {
       "name": "돌아가기 → index.html",
       "ok": true,
-      "detail": "http://127.0.0.1:46241/index.html"
+      "detail": "http://127.0.0.1:44583/index.html"
     },
     {
       "name": "toggleVisit → localStorage v_0 == '1'",
@@ -465,7 +465,7 @@
     {
       "name": "다크 모드 배경 적용",
       "ok": true,
-      "detail": "rgb(11, 19, 34)"
+      "detail": "rgb(26, 32, 53)"
     },
     {
       "name": "넓은 화면 가로 넘침 없음",

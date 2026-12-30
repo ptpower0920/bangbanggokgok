@@ -1,7 +1,7 @@
 {
-  "name": "방방곡곡",
-  "short_name": "방방곡곡",
-  "description": "한국관광공사 TourAPI 관광지 12,820곳 — 안 가본 곳은 노랑, 가본 곳은 파랑. 나만의 대한민국 관광지 방문 지도.",
+  "name": "한국관광 방방곡곡",
+  "short_name": "한국관광 방방곡곡",
+  "description": "한국관광 방방곡곡 — 한국관광공사 TourAPI 관광지 12,820곳. 안 가본 곳은 노랑, 가본 곳은 파랑. 나만의 대한민국 관광지 방문 지도.",
   "lang": "ko",
   "dir": "ltr",
   "id": "./index.html",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#EEF2F7",
-  "theme_color": "#0E57BE",
+  "background_color": "#FFFBF2",
+  "theme_color": "#3B8DF6",
   "categories": ["travel", "navigation", "utilities"],
   "icons": [
     {

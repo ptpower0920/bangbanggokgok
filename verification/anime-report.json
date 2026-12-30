@@ -1,0 +1,195 @@
+{
+  "checked_at": "2026-12-30 12:42:17",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "console_errors": [],
+  "failed_requests": [],
+  "checks": [
+    {
+      "name": "모바일 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "제목 == 한국관광 방방곡곡",
+      "ok": true,
+      "detail": "한국관광 방방곡곡"
+    },
+    {
+      "name": "헤더 h1 == 한국관광 방방곡곡",
+      "ok": true,
+      "detail": "한국관광 방방곡곡"
+    },
+    {
+      "name": "헤더 제목이 정복률 카드를 침범하지 않음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Jua 글꼴 로드됨",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest 이름 == 한국관광 방방곡곡",
+      "ok": true,
+      "detail": "한국관광 방방곡곡"
+    },
+    {
+      "name": "리소스 /icons/icon-192.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/icon-512.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/icon-maskable-512.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /icons/apple-touch-icon.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "리소스 /fonts/Jua-Regular.woff2 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "헤더 높이 90px 이하",
+      "ok": true,
+      "detail": "{'h': 88, 'w': 390}"
+    },
+    {
+      "name": "정복률 카드가 헤더 오른쪽 안에 들어옴",
+      "ok": true,
+      "detail": "{'w': 111, 'h': 66, 'right': 376, 'left': 265}"
+    },
+    {
+      "name": "헤더 제목·부제 겹침 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "광역단체 17칸 내용 넘침 없음",
+      "ok": true,
+      "detail": "{'count': 17, 'bad': []}"
+    },
+    {
+      "name": "toggleVisit → localStorage v_0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "전국 검색 결과 표시",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "서울 드릴다운 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "드릴다운 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "드릴다운 완료 버튼 헤더 안에 들어옴",
+      "ok": true,
+      "detail": "{'btnTop': 26, 'btnRight': 376, 'btnH': 42, 'tRight': 217, 'btnLeft': 227}"
+    },
+    {
+      "name": "관광지 카드 클릭 → 방문 저장",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "관광지 카드 클릭 → .on 스타일",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "관광지 카드 내용 넘침 없음",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "상세 시트 열림",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "상세 시트 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "상세 시트 버튼으로 방문 해제",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "드릴다운 닫으면 지도 화면 복귀",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "유저 랭킹 탭 렌더",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "내 기록 탭 렌더",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "내 기록 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "데스크톱 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "지도 마우스 호버 → 지역 하이라이트",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "호버 해제",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "데스크톱 드릴다운 가로 넘침 없음",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "다크 모드 배경 #1A2035",
+      "ok": true,
+      "detail": "rgb(26, 32, 53)"
+    },
+    {
+      "name": "콘솔 에러 0건",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "실패한 요청 0건",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
